@@ -47,14 +47,15 @@ Keep the development server bound to localhost. Local browser storage is not a d
 
 ## Technical design
 
-The current JavaScript event domain is independent of the UI; the PHP foundation provides exact integer costing and a deny-by-default workspace policy. Prototype units are grams/toman; the target server uses milligrams/rials with exact conversion. Store UTC timestamps and display the Persian calendar in Asia/Tehran.
+The current JavaScript event domain is independent of the UI; the PHP foundation provides exact integer costing and a deny-by-default workspace policy. A SQLite reference adapter implements transactional inventory, idempotent operations, and a movement journal. It is not connected to the UI or an authentication layer. Prototype units are grams/toman; the target server uses milligrams/rials with exact conversion. Store UTC timestamps and display the Persian calendar in Asia/Tehran.
 
 ```bash
 node --test tests/*.test.mjs
 php server/tests/run.php
+php server/tests/sqlite.php
 ```
 
-Node 22+ and 64-bit PHP 8.4+ are the tested targets. For browser tests, run the local server in a separate terminal, install Python Playwright 1.51.0 and Chromium, and run `python tests/browser_smoke.py`. See [CI](https://github.com/AminAskariX/DanehNegar/actions) for actual results.
+Node 22+ and 64-bit PHP 8.4+ with PDO SQLite are the target runtimes. For browser tests, run the local server in a separate terminal, install Python Playwright 1.51.0 and Chromium, and run `python tests/browser_smoke.py`. See [CI](https://github.com/AminAskariX/DanehNegar/actions) for actual results.
 
 ## Roadmap
 
