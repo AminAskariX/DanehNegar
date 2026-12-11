@@ -1,4 +1,4 @@
-name: Domain checks
+name: DanehNegar CI
 on: [push, pull_request]
 permissions:
   contents: read
@@ -10,4 +10,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/domain.test.mjs
+      - run: node --check src/app.mjs && node --check src/domain.mjs && node --check sw.js
+      - run: node --test tests/*.test.mjs
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          python -m http.server 8080 --bind 127.0.0.1 > /tmp/dn-server.log 2>&1 &
+          trap 'kill $!' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8080/ > /dev/null && break; sleep 1; done
+          python tests/browser_smoke.py
