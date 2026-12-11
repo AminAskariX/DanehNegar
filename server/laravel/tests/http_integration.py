@@ -44,3 +44,11 @@ call(o,"/api/v1/workspaces/b/main/lots",200)
 call(c,"/logout",200,{},t)
 call(c,path+"/lots",401)
 print("PASS authenticated HTTP workflow, CSRF, workspace isolation, replay and logout")
+
+# Session traffic must not consume the login quota; repeated bad credentials must.
+bad=client()
+bt=call(bad,"/session",200)["csrf_token"]
+for i in range(5):
+    call(bad,"/login",422,{"email":"missing@example.test","password":"wrong-password"},bt)
+call(bad,"/login",429,{"email":"missing@example.test","password":"wrong-password"},bt)
+print("PASS independent login rate limit")
