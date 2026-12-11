@@ -38,3 +38,4 @@ jobs:
       - run: find server -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: php server/tests/run.php
       - run: php server/tests/sqlite.php
+      - run: php server/tests/concurrent.php

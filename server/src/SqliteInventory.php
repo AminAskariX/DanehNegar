@@ -84,8 +84,18 @@ final class SqliteInventory
 
     public function listLots(string $user,string $org,string $branch): array
     {
-        $this->authorize($user,$org,$branch,'read');
-        return $this->query('SELECT id,name,kind,quantity_mg,value_rial FROM lots WHERE organization_id=? AND branch_id=? ORDER BY id',[$org,$branch])->fetchAll(PDO::FETCH_ASSOC);
+        foreach ([$user,$org,$branch] as $v) self::id($v);
+        // Membership and data must be evaluated against the same snapshot.
+        $this->db->exec('BEGIN');
+        try {
+            $this->authorize($user,$org,$branch,'read');
+            $rows=$this->query('SELECT id,name,kind,quantity_mg,value_rial FROM lots WHERE organization_id=? AND branch_id=? ORDER BY id',[$org,$branch])->fetchAll(PDO::FETCH_ASSOC);
+            $this->db->exec('COMMIT');
+            return $rows;
+        } catch (Throwable $e) {
+            $this->db->exec('ROLLBACK');
+            throw $e;
+        }
     }
 
     /**
