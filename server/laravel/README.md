@@ -1,6 +1,6 @@
 # Laravel application foundation
 
-An independent Laravel 13 application under development, isolated from the working local prototype at repository root.
+Development server separated from the browser prototype in the repository root.
 
 Requirements: 64-bit PHP 8.4, Composer 2, PDO SQLite. From this directory:
 
@@ -10,9 +10,18 @@ cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate
+php artisan dn:provision owner@example.com "Workspace owner"
 php artisan serve --host=127.0.0.1
 ```
 
-On Windows use PowerShell Copy-Item and New-Item instead of cp/touch if needed. Run `php tests/smoke.php` after migration. The existing migration wraps the SQLite reference schema; it deliberately rejects other database drivers. Composer lockfile has not yet been committed; CI will resolve dependencies before smoke testing.
+The provisioning command prompts for a password privately, creates a new account and its own organization with a main branch in one transaction. It refuses to overwrite an existing account. Do not pass passwords on the command line. On Windows use PowerShell Copy-Item and New-Item if needed. Visit /login and sign in. The authenticated workspace currently links to the JSON API; the complete Vue/Inertia interface is not yet available.
 
-**Not a production installation.** Only a Persian welcome page, framework health endpoint and SQLite migration are exposed. There are no inventory HTTP endpoints, no login, no Vue/Inertia integration, no MySQL migration or installer. Public document root must be this application's public directory, never the project or server directory. Do not expose the root prototype's Python server publicly.
+Run `php tests/smoke.php` after migration. HTTP integration tests use a fresh disposable database and explicitly enabled fixtures; see CI. Never run fixtures against a real workspace.
+
+## HTTP API (same-origin, session cookies)
+
+See [API reference](../../docs/HTTP-API.md). Use CSRF tokens for writes and only authenticated server-derived identity. All weights are integer milligrams and money integer rials.
+
+## Deployment limitations
+
+Not a production installation. SQLite reference storage only. Composer lockfile still outstanding. Team administration, registration, password recovery, MFA, full UI, MySQL migrations, backup and security review are outstanding. In a future HTTPS deployment set APP_ENV=production, APP_DEBUG=false and SESSION_SECURE_COOKIE=true, use a unique APP_KEY and isolate the public document root. Never serve the project root or .env, never use artisan serve in production. Review throttling, host/proxy trust and cookie settings before deployment.

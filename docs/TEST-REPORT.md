@@ -15,3 +15,7 @@
 - [48888321496](https://github.com/AminAskariX/DanehNegar/actions/runs/48888321496): هر سه job موفق.
 - [48888643573](https://github.com/AminAskariX/DanehNegar/actions/runs/48888643573): هر سه job موفق، شامل دو سناریوی رقابت و تکرار همزمان SQLite.
 - اولین اجرای Laravel با `composer validate --strict` به دلیل هشدار نبودن مجوز رسمی متوقف شد؛ این هشدار تا تعیین مجوز غیرکشنده است و خطاهای ساختار همچنان باعث شکست CI خواهند شد. نتیجه نصب و smoke test را در اجرای جدید بررسی کنید.
+
+## احراز هویت و HTTP
+- اجرای [48888917058](https://github.com/AminAskariX/DanehNegar/actions/runs/48888917058) موفق بود؛ نصب Laravel، migrate/rollback، مسیر سلامت، پیش‌نمونه مرورگری و آزمون‌های هسته تأیید شدند.
+- آزمون HTTP جدید با نشست واقعی، کوکی، CSRF، تفکیک سازمان/شعبه، نقش ناظر، تکرار عملیات، تعارض و خروج به CI افزوده شده است؛ نتیجه در Actions بررسی شود.

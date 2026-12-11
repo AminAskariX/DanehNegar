@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — server foundation
+- Laravel session authentication, interactive owner/workspace provisioning and initial authenticated inventory HTTP API.
+- HTTP integration checks for CSRF, isolation, replay and logout.
 - Concurrent competing writes and idempotent retry tests across independent PHP processes.
 - Consistent SQLite read snapshot for workspace authorization and inventory queries.
 - Isolated Laravel 13 bootstrap, Persian welcome route, health check, SQLite migration and CI smoke workflow.
