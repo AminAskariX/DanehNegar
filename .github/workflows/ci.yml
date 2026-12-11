@@ -39,3 +39,27 @@ jobs:
       - run: php server/tests/run.php
       - run: php server/tests/sqlite.php
       - run: php server/tests/concurrent.php
+  laravel-foundation:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: server/laravel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring, xml, curl, openssl
+          tools: composer:v2
+          coverage: none
+      - run: composer validate --strict --no-check-lock
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
+          php tests/smoke.php
+          php artisan migrate:rollback --force
+          php artisan migrate --force
+          php tests/smoke.php
