@@ -11,7 +11,8 @@ jobs:
         with:
           node-version: '22'
       - run: node --check src/app.mjs && node --check src/domain.mjs && node --check sw.js
-      - run: node --test tests/*.test.mjs
+      - run: node --test tests/*.test.mjs server/laravel/tests/workspace.test.mjs
+      - run: node --check server/laravel/public/assets/workspace.mjs
   browser:
     runs-on: ubuntu-24.04
     steps:
@@ -26,6 +27,7 @@ jobs:
           trap 'kill $!' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:8080/ > /dev/null && break; sleep 1; done
           python tests/browser_smoke.py
+          python server/laravel/tests/workspace_browser_mock.py
   server-domain:
     runs-on: ubuntu-24.04
     steps:
