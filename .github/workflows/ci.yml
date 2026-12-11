@@ -65,3 +65,9 @@ jobs:
           php artisan migrate:rollback --force
           php artisan migrate --force
           php tests/smoke.php
+      - run: |
+          DN_HTTP_TEST=1 php tests/seed_http.php
+          php artisan serve --host=127.0.0.1 --port=8090 > /tmp/dn-laravel.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8090/up > /dev/null && break; sleep 1; done
+          python3 tests/http.py || { cat /tmp/dn-laravel.log; exit 1; }
