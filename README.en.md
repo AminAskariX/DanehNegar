@@ -1,9 +1,92 @@
-# DanehNegar
-Persian-first independent coffee operations platform for Iranian roasteries, cafés and baristas. Development prototype: event-based inventory, roasting, blending, brewing, waste and quality records. Quantities in integer grams and money in integer toman; UTC storage, Jalali display in Asia/Tehran. Run `node --test tests/domain.test.mjs` with Node 22+. Production authentication, persistence and device integrations are not yet implemented. [Roadmap](docs/ROADMAP.md).
+<div align="center">
 
-Designed by [Amin Askari](https://AminAskariX.ir).
+<img src="docs/assets/hero.svg" width="100%" alt="DanehNegar — From bean to business">
+
+# DanehNegar · دانه‌نگار
+
+**A Persian-first coffee workspace, from bean to business.**
+
+[![CI](https://github.com/AminAskariX/DanehNegar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AminAskariX/DanehNegar/actions/workflows/ci.yml)
+![Stage](https://img.shields.io/badge/stage-development-D3B68C?style=flat-square)
+[فارسی](README.md) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md)
+
+</div>
+
+## Why DanehNegar?
+
+Coffee work involves more than logging a brew. A roastery needs to know where a lot came from, what it lost during roasting, where it went, and how much the remaining stock is worth. DanehNegar brings those records into one Persian-first workspace designed for Iranian roasteries, cafés, baristas, and quality teams.
+
+> Development prototype, not a production or formal accounting system. Current UI data lives in the browser. Multi-user persistence and authentication are not implemented yet.
+
+## Available today
+
+| Module | What it does |
+|---|---|
+| Inventory | Green and roasted lots, quantity and stock valuation |
+| Roasting | Batch output, weight loss, ingredient and production costs |
+| Blending | Two to thirty roasted components, percentages and cost transfer |
+| Brewing | Dose, beverage mass, time, ratio and bean cost |
+| Quality | Internal score and sensory notes (not an official SCA/CVA form) |
+| Traceability | Stock movements, waste records and batch ancestry |
+| Localization | Persian RTL, Jalali display in Asia/Tehran, toman and Persian/Arabic digits |
+| Workspace | Responsive light/dark UI, initial PWA shell, validated JSON backups |
+
+## Quick start
+
+Requirements: Git, Python 3 and a modern browser. No database or package installation is needed for the current prototype.
+
+```bash
+git clone https://github.com/AminAskariX/DanehNegar.git
+cd DanehNegar
+python -m http.server 8080 --bind 127.0.0.1
+```
+
+Open [localhost:8080](http://localhost:8080). Create a test coffee lot, roast it, and brew from the resulting stock. Export a JSON backup from settings. On Windows, use `py -3` if needed.
+
+Keep the development server bound to localhost. Local browser storage is not a durable backup; clearing site data can remove all records. Restoring replaces the current dataset. Do not rely on this prototype for critical production data.
+
+## Technical design
+
+The current JavaScript event domain is independent of the UI; the PHP foundation provides exact integer costing and a deny-by-default workspace policy. Prototype units are grams/toman; the target server uses milligrams/rials with exact conversion. Store UTC timestamps and display the Persian calendar in Asia/Tehran.
+
+```bash
+node --test tests/*.test.mjs
+php server/tests/run.php
+```
+
+Node 22+ and 64-bit PHP 8.4+ are the tested targets. For browser tests, run the local server in a separate terminal, install Python Playwright 1.51.0 and Chromium, and run `python tests/browser_smoke.py`. See [CI](https://github.com/AminAskariX/DanehNegar/actions) for actual results.
+
+## Roadmap
+
+| Stage | Scope | State |
+|---|---|---|
+| 0.1 | Local coffee domain and workspace | Prototype available |
+| 0.2 | Server, organizations, branches and transactions | In development |
+| 0.3 | Roast curves, profiles and analytics | Planned |
+| 0.4 | Quality, water and café workflows | Planned |
+| 0.5 | Device adapters and offline synchronization | Planned |
+| 1.0 | Production hardening and deployment | Planned |
+
+Laravel, Vue and Inertia are target technologies, not the current runtime. Hardware connections, official quality protocols, full accounting and multi-user hosting are not current features.
+
+## Feedback and attribution
+
+Open an [issue](https://github.com/AminAskariX/DanehNegar/issues) with a reproducible scenario, expected result and browser version. Do not publish sensitive security details; contact the maintainer privately via [the website](https://AminAskariX.ir).
+
+DanehNegar is independently developed. [Beanconqueror](https://github.com/graphefruit/Beanconqueror) is an acknowledged conceptual inspiration for coffee record-keeping; this is not a fork, translation or affiliated product.
+
+**License:** a formal license has not yet been added. Public source visibility does not grant redistribution rights.
+
+---
+
+<div align="center">
+
+<img src="icon.svg" width="56" alt="DanehNegar mark">
+
+Designed and developed by **[Amin Askari | AminAskariX.ir](https://AminAskariX.ir)**
 
 **PERSIAN ROOTS. DIGITAL FUTURE.**
 
-## Run the prototype
-Start `python -m http.server 8080` at the repository root and visit `http://localhost:8080`. Data is local to the browser; export backups regularly. Run `php server/tests/run.php` with 64-bit PHP 8.4 for server-domain checks. This is not a production deployment.
+<p dir="rtl">ریشه‌های ایرانی، آینده دیجیتال.</p>
+
+</div>
