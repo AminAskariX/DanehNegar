@@ -4,3 +4,6 @@ Persian-first independent coffee operations platform for Iranian roasteries, caf
 Designed by [Amin Askari](https://AminAskariX.ir).
 
 **PERSIAN ROOTS. DIGITAL FUTURE.**
+
+## Run the prototype
+Start `python -m http.server 8080` at the repository root and visit `http://localhost:8080`. Data is local to the browser; export backups regularly. Run `php server/tests/run.php` with 64-bit PHP 8.4 for server-domain checks. This is not a production deployment.

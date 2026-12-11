@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   domain:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -13,7 +13,7 @@ jobs:
       - run: node --check src/app.mjs && node --check src/domain.mjs && node --check sw.js
       - run: node --test tests/*.test.mjs
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,7 +27,7 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:8080/ > /dev/null && break; sleep 1; done
           python tests/browser_smoke.py
   server-domain:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
