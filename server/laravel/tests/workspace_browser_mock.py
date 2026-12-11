@@ -51,7 +51,7 @@ with sync_playwright() as p:
     assert len(calls)==2 and calls[0]['payload']['quantity_mg']==18500
     assert not page.locator('td img').count()
     page.locator('#dn-workspaces button').nth(1).click()
-    expect(page.locator('.actions')).to_be_visible()
+    expect(page.get_by_text('دسترسی این فضا فقط مشاهده است.')).to_be_visible()
     expect(page.locator('.actions button')).to_have_count(0)
     page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
