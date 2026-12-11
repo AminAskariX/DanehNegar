@@ -53,6 +53,7 @@ The current JavaScript event domain is independent of the UI; the PHP foundation
 node --test tests/*.test.mjs
 php server/tests/run.php
 php server/tests/sqlite.php
+php server/tests/concurrent.php
 ```
 
 Node 22+ and 64-bit PHP 8.4+ with PDO SQLite are the target runtimes. For browser tests, run the local server in a separate terminal, install Python Playwright 1.51.0 and Chromium, and run `python tests/browser_smoke.py`. See [CI](https://github.com/AminAskariX/DanehNegar/actions) for actual results.
@@ -68,7 +69,7 @@ Node 22+ and 64-bit PHP 8.4+ with PDO SQLite are the target runtimes. For browse
 | 0.5 | Device adapters and offline synchronization | Planned |
 | 1.0 | Production hardening and deployment | Planned |
 
-Laravel, Vue and Inertia are target technologies, not the current runtime. Hardware connections, official quality protocols, full accounting and multi-user hosting are not current features.
+The working browser prototype remains independent. An initial [Laravel 13 application](server/laravel/README.md) and SQLite migration now exist; Vue, Inertia, authentication and application API integration are planned. Hardware connections, official quality protocols, full accounting and multi-user hosting are not current features.
 
 ## Feedback and attribution
 

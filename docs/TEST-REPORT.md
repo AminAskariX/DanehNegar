@@ -10,3 +10,8 @@
 - اجرای [48888034849](https://github.com/AminAskariX/DanehNegar/actions/runs/48888034849) برای کامیت مستندات موفق شد.
 - هفت سناریوی یکپارچگی SQLite برای ثبت، تخصیص هزینه، rollback، تکرار عملیات، دوز اعشاری، مرزبندی شعب و حفظ ارزش موجودی اضافه شده‌اند. نتیجه اجرا در [CI](https://github.com/AminAskariX/DanehNegar/actions) قابل پیگیری است.
 - آزمایش چند اتصال همزمان، API، Laravel و احراز هویت هنوز باقی مانده‌اند.
+
+## آزمون‌های هم‌زمانی و Laravel
+- [48888321496](https://github.com/AminAskariX/DanehNegar/actions/runs/48888321496): هر سه job موفق.
+- [48888643573](https://github.com/AminAskariX/DanehNegar/actions/runs/48888643573): هر سه job موفق، شامل دو سناریوی رقابت و تکرار همزمان SQLite.
+- اولین اجرای Laravel با `composer validate --strict` به دلیل هشدار نبودن مجوز رسمی متوقف شد؛ این هشدار تا تعیین مجوز غیرکشنده است و خطاهای ساختار همچنان باعث شکست CI خواهند شد. نتیجه نصب و smoke test را در اجرای جدید بررسی کنید.

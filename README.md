@@ -128,6 +128,7 @@ DanehNegar/
 node --test tests/*.test.mjs
 php server/tests/run.php
 php server/tests/sqlite.php
+php server/tests/concurrent.php
 python -m pip install playwright==1.51.0
 python -m playwright install chromium
 python tests/browser_smoke.py
@@ -148,7 +149,7 @@ python tests/browser_smoke.py
 | ۰.۵ · تجهیزات و همگام‌سازی | برنامه‌ریزی‌شده |
 | ۱.۰ · انتشار پایدار، امنیت و استقرار | برنامه‌ریزی‌شده |
 
-فناوری‌های هدف Laravel، Vue و Inertia هستند؛ نسخه فعلی هنوز بر این چارچوب‌ها اجرا نمی‌شود. اتصال سخت‌افزار، کنترل کیفیت استاندارد، حسابداری کامل و نصب چندکاربره جزو قابلیت‌های فعلی نیستند.
+پیش‌نمونه مرورگری فعلی مستقل است. زیرساخت اولیه Laravel 13 و Migration مرجع SQLite در [server/laravel](server/laravel/README.md) اضافه شده‌اند؛ اتصال Vue، Inertia، احراز هویت و API در دست توسعه است. اتصال سخت‌افزار، کنترل کیفیت استاندارد، حسابداری کامل و نصب چندکاربره جزو قابلیت‌های فعلی نیستند.
 
 ## مشارکت
 

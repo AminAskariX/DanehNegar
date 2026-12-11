@@ -52,7 +52,9 @@ jobs:
           extensions: pdo_sqlite, mbstring, xml, curl, openssl
           tools: composer:v2
           coverage: none
-      - run: composer validate --strict --no-check-lock
+      # License is not yet selected; Composer's metadata warning is nonfatal.
+      # Invalid schemas still fail validation.
+      - run: composer validate --no-check-lock
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: |
           cp .env.example .env

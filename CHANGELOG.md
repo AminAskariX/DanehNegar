@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased — server foundation
+- Concurrent competing writes and idempotent retry tests across independent PHP processes.
+- Consistent SQLite read snapshot for workspace authorization and inventory queries.
+- Isolated Laravel 13 bootstrap, Persian welcome route, health check, SQLite migration and CI smoke workflow.
 - Bilingual project landing page, repository-local SVG identity, technical walkthrough and clear development status.
 - SQLite reference persistence, composite organization/branch keys, scoped membership, atomic movements, exact cost transfer and idempotent operation replay.
 - Seven integration test scenarios added to CI.
