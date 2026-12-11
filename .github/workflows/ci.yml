@@ -34,5 +34,7 @@ jobs:
         with:
           php-version: '8.4'
           coverage: none
+          extensions: pdo_sqlite
       - run: find server -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: php server/tests/run.php
+      - run: php server/tests/sqlite.php

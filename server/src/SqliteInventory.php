@@ -1,0 +1,196 @@
+<?php
+declare(strict_types=1);
+namespace DanehNegar\Domain;
+
+use PDO;
+use RuntimeException;
+use InvalidArgumentException;
+use Throwable;
+
+/**
+ * SQLite reference adapter, not an HTTP API. The caller supplies the identity
+ * of an authenticated user, never a user id copied from an untrusted request.
+ * All quantities are integer milligrams; all costs integer rials.
+ */
+final class SqliteInventory
+{
+    public function __construct(private PDO $db)
+    {
+        if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'sqlite') {
+            throw new InvalidArgumentException('SQLite connection required');
+        }
+        $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $db->exec('PRAGMA foreign_keys=ON');
+        if ((int)$db->query('PRAGMA foreign_keys')->fetchColumn() !== 1) {
+            throw new RuntimeException('Foreign keys required');
+        }
+        $db->exec('PRAGMA busy_timeout=5000');
+    }
+
+    private function query(string $sql, array $params = []): \PDOStatement
+    {
+        $stmt=$this->db->prepare($sql);
+        foreach (array_values($params) as $i=>$v) {
+            $stmt->bindValue($i+1,$v,is_int($v)?PDO::PARAM_INT:($v===null?PDO::PARAM_NULL:PDO::PARAM_STR));
+        }
+        $stmt->execute();
+        return $stmt;
+    }
+
+    private static function id(string $id): string
+    {
+        if (!preg_match('/\A[A-Za-z0-9_-]{1,128}\z/D',$id)) {
+            throw new InvalidArgumentException('Invalid identifier');
+        }
+        return $id;
+    }
+
+    private static function quantity(mixed $v): int
+    {
+        if (!is_int($v) || $v<=0) throw new InvalidArgumentException('Invalid quantity');
+        return InventoryMath::checked($v);
+    }
+
+    private static function money(mixed $v): int
+    {
+        if (!is_int($v)) throw new InvalidArgumentException('Invalid money');
+        return InventoryMath::checked($v);
+    }
+
+    private static function name(mixed $v): string
+    {
+        if (!is_string($v) || trim($v)==='' || strlen($v)>800 || preg_match('//u',$v)!==1) {
+            throw new InvalidArgumentException('Invalid name');
+        }
+        return trim($v);
+    }
+
+    private function authorize(string $user,string $org,string $branch,string $action): void
+    {
+        $m=$this->query('SELECT organization_id,branch_id,role,active FROM members WHERE organization_id=? AND user_id=?',[$org,$user])->fetch(PDO::FETCH_ASSOC);
+        $exists=$this->query('SELECT 1 FROM branches WHERE organization_id=? AND id=?',[$org,$branch])->fetchColumn();
+        if (!$m || !$exists || !WorkspaceAccess::allows([
+            'organization'=>$m['organization_id'],'branch'=>$m['branch_id'],
+            'role'=>$m['role'],'active'=>(int)$m['active']===1
+        ],$org,$branch,$action)) throw new RuntimeException('Forbidden');
+    }
+
+    private function lot(string $org,string $branch,string $id): array
+    {
+        $row=$this->query('SELECT * FROM lots WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$id])->fetch(PDO::FETCH_ASSOC);
+        if (!$row) throw new RuntimeException('Lot not found in workspace');
+        return $row;
+    }
+
+    public function listLots(string $user,string $org,string $branch): array
+    {
+        $this->authorize($user,$org,$branch,'read');
+        return $this->query('SELECT id,name,kind,quantity_mg,value_rial FROM lots WHERE organization_id=? AND branch_id=? ORDER BY id',[$org,$branch])->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Receive: name,kind,quantity_mg,value_rial.
+     * Roast: name,lot,input_mg,output_mg,extra_rial.
+     * Blend: name,components [{lot,quantity_mg}],extra_rial.
+     * Brew/waste: lot,quantity_mg. Detailed recipe and waste reason are future modules.
+     */
+    public function execute(string $user,string $org,string $branch,string $op,string $action,array $payload): array
+    {
+        foreach ([$user,$org,$branch,$op] as $v) self::id($v);
+        if (!in_array($action,['receive','roast','blend','brew','waste'],true)) throw new InvalidArgumentException('Unknown operation');
+        $p=$this->normalize($action,$payload);
+        $hash=hash('sha256',json_encode([$action,$p],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE));
+        // Reserve the writer lock before checking membership, replay, and stock.
+        $this->db->exec('BEGIN IMMEDIATE');
+        try {
+            $this->authorize($user,$org,$branch,$action);
+            $previous=$this->query('SELECT actor_id,request_hash,result_json FROM operations WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$op])->fetch(PDO::FETCH_ASSOC);
+            if ($previous) {
+                if ($previous['actor_id']!==$user || !hash_equals($previous['request_hash'],$hash)) throw new RuntimeException('Operation id conflict');
+                $result=json_decode($previous['result_json'],true,512,JSON_THROW_ON_ERROR);
+                $this->db->exec('COMMIT');
+                return $result;
+            }
+            $this->query('INSERT INTO operations VALUES (?,?,?,?,?,?,?,?)',[$org,$branch,$op,$user,$action,$hash,gmdate('Y-m-d\TH:i:s\Z'),'{}']);
+            $result=match($action){
+                'receive'=>$this->produce($org,$branch,$op,$p['name'],$p['kind'],$p['quantity_mg'],$p['value_rial']),
+                'roast'=>$this->roast($org,$branch,$op,$p),
+                'blend'=>$this->blend($org,$branch,$op,$p),
+                'brew','waste'=>['lot'=>$p['lot'],'quantity_mg'=>$p['quantity_mg'],'value_rial'=>$this->consume($org,$branch,$op,$p['lot'],$p['quantity_mg'],$action==='brew'?'roasted':null)]
+            };
+            $this->query('UPDATE operations SET result_json=? WHERE organization_id=? AND branch_id=? AND id=?',[json_encode($result,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),$org,$branch,$op]);
+            $this->db->exec('COMMIT');
+            return $result;
+        } catch (Throwable $e) {
+            $this->db->exec('ROLLBACK');
+            throw $e;
+        }
+    }
+
+    private function normalize(string $action,array $p): array
+    {
+        $lot=static fn(mixed $v): string=>is_string($v)?self::id($v):throw new InvalidArgumentException('Invalid lot');
+        if ($action==='receive') {
+            $kind=$p['kind']??null;
+            if (!in_array($kind,['green','roasted'],true)) throw new InvalidArgumentException('Invalid kind');
+            return ['name'=>self::name($p['name']??null),'kind'=>$kind,'quantity_mg'=>self::quantity($p['quantity_mg']??null),'value_rial'=>self::money($p['value_rial']??null)];
+        }
+        if ($action==='roast') {
+            $input=self::quantity($p['input_mg']??null);$output=self::quantity($p['output_mg']??null);
+            if($output>$input) throw new InvalidArgumentException('Output exceeds input');
+            return ['name'=>self::name($p['name']??null),'lot'=>$lot($p['lot']??null),'input_mg'=>$input,'output_mg'=>$output,'extra_rial'=>self::money($p['extra_rial']??null)];
+        }
+        if ($action==='blend') {
+            $components=$p['components']??null;
+            if(!is_array($components)||!array_is_list($components)||count($components)<2||count($components)>30) throw new InvalidArgumentException('Invalid component count');
+            $normalized=[];$seen=[];
+            foreach($components as $c){
+                if(!is_array($c))throw new InvalidArgumentException('Invalid component');
+                $id=$lot($c['lot']??null);
+                if(isset($seen[$id]))throw new InvalidArgumentException('Duplicate component');
+                $seen[$id]=true;$normalized[]=['lot'=>$id,'quantity_mg'=>self::quantity($c['quantity_mg']??null)];
+            }
+            usort($normalized,static fn($a,$b)=>strcmp($a['lot'],$b['lot']));
+            return ['name'=>self::name($p['name']??null),'components'=>$normalized,'extra_rial'=>self::money($p['extra_rial']??null)];
+        }
+        return ['lot'=>$lot($p['lot']??null),'quantity_mg'=>self::quantity($p['quantity_mg']??null)];
+    }
+
+    private function move(string $org,string $branch,string $op,string $lot,string $direction,int $qty,int $cost): void
+    {
+        $this->query('INSERT INTO movements VALUES (?,?,?,?,?,?,?)',[$org,$branch,$op,$lot,$direction,$qty,$cost]);
+    }
+
+    private function consume(string $org,string $branch,string $op,string $id,int $qty,?string $kind): int
+    {
+        $l=$this->lot($org,$branch,$id);
+        if(($kind!==null&&$l['kind']!==$kind)||$qty>(int)$l['quantity_mg'])throw new RuntimeException('Insufficient or incompatible stock');
+        $cost=InventoryMath::allocate((int)$l['value_rial'],$qty,(int)$l['quantity_mg']);
+        $this->query('UPDATE lots SET quantity_mg=?,value_rial=? WHERE organization_id=? AND branch_id=? AND id=?',[(int)$l['quantity_mg']-$qty,(int)$l['value_rial']-$cost,$org,$branch,$id]);
+        $this->move($org,$branch,$op,$id,'out',$qty,$cost);
+        return $cost;
+    }
+
+    private function produce(string $org,string $branch,string $op,string $name,string $kind,int $qty,int $cost): array
+    {
+        $this->query('INSERT INTO lots VALUES (?,?,?,?,?,?,?)',[$org,$branch,$op,$name,$kind,$qty,$cost]);
+        $this->move($org,$branch,$op,$op,'in',$qty,$cost);
+        return ['lot'=>$op,'quantity_mg'=>$qty,'value_rial'=>$cost];
+    }
+
+    private function roast(string $org,string $branch,string $op,array $p): array
+    {
+        $cost=InventoryMath::add($this->consume($org,$branch,$op,$p['lot'],$p['input_mg'],'green'),$p['extra_rial']);
+        return $this->produce($org,$branch,$op,$p['name'],'roasted',$p['output_mg'],$cost);
+    }
+
+    private function blend(string $org,string $branch,string $op,array $p): array
+    {
+        $qty=0;$cost=$p['extra_rial'];
+        foreach($p['components'] as $c){
+            $qty=InventoryMath::add($qty,$c['quantity_mg']);
+            $cost=InventoryMath::add($cost,$this->consume($org,$branch,$op,$c['lot'],$c['quantity_mg'],'roasted'));
+        }
+        return $this->produce($org,$branch,$op,$p['name'],'roasted',$qty,$cost);
+    }
+}

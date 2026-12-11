@@ -1,9 +1,17 @@
-# Server domain — development foundation
+# Server foundation
 
-64-bit PHP 8.4+; no Composer dependencies for these pure domain components.
+PHP 8.4+ (64-bit), PDO SQLite for the reference persistence adapter.
 
-- InventoryMath: exact integer half-up allocation, overflow guards, conversion of prototype grams/toman to milligrams/rials.
-- WorkspaceAccess: deny-by-default role and organization/branch policy. Membership must be fetched from the authenticated user's server-side records; the caller must never trust user-supplied membership or role.
-- Run: `php server/tests/run.php`.
+- InventoryMath: exact integer half-up allocation and unit conversion.
+- WorkspaceAccess: deny-by-default organization, branch and role policy.
+- SqliteInventory: transactional receive, roast, blend, brew and waste, scoped lot lookup and immutable-by-service movement journal. Idempotency keys are scoped to workspace, actor and normalized request; conflicting retries fail.
+- database/sqlite.sql: composite workspace keys and integrity constraints.
 
-Not an API, not a complete authorization implementation, and not a production deployment. Laravel bootstrapping, database storage, authentication and transactional operations remain outstanding. See the architecture document.
+Run from repository root:
+
+```sh
+php server/tests/run.php
+php server/tests/sqlite.php
+```
+
+The SQLite adapter is an internal reference implementation, **not an HTTP API or a production installation**. It accepts a user identity supplied by a trusted authenticated application layer; authentication and user provisioning are not implemented. Detailed brew records, waste reason persistence, authorization middleware, MySQL/Laravel migrations, server-side audit hardening, backups, real concurrent-client tests and browser integration remain outstanding. SQLite serializes writes using BEGIN IMMEDIATE; busy errors need explicit retry UX in a future API.
