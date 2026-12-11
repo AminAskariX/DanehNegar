@@ -14,9 +14,9 @@ php artisan dn:provision owner@example.com "Workspace owner"
 php artisan serve --host=127.0.0.1
 ```
 
-The provisioning command prompts for a password privately, creates a new account and its own organization with a main branch in one transaction. It refuses to overwrite an existing account. Do not pass passwords on the command line. On Windows use PowerShell Copy-Item and New-Item if needed. Visit /login and sign in. The authenticated workspace currently links to the JSON API; the complete Vue/Inertia interface is not yet available.
+The provisioning command prompts for a password privately, creates a new account and its own organization with a main branch in one transaction. It refuses to overwrite an existing account. Do not pass passwords on the command line. On Windows use PowerShell Copy-Item and New-Item if needed. Visit /login and sign in. The authenticated Blade/ES-module workspace connects to the JSON API and supports branch selection, inventory totals, receive, roast, blend, brew consumption and waste. Uncertain requests can be retried with the same operation ID within the open page; durable recovery across reloads is not implemented. The final Vue/Inertia interface is not yet available.
 
-Run `php tests/smoke.php` after migration. HTTP integration tests use a fresh disposable database and explicitly enabled fixtures; see CI. Never run fixtures against a real workspace.
+Run `php tests/smoke.php` after migration. HTTP integration and real-browser tests use a fresh disposable database and explicitly enabled fixtures; see CI. Never run fixtures against a real workspace.
 
 ## HTTP API (same-origin, session cookies)
 

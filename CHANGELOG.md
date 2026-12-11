@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased — server foundation
+- Independent named authentication rate limits and credential throttling checks.
+- Connected Persian Blade workspace, branch selection, precise decimal input, stock forms and same-ID retry.
+- Mocked and real-browser workspace integration checks added to CI.
 - Laravel session authentication, interactive owner/workspace provisioning and initial authenticated inventory HTTP API.
 - HTTP integration checks for CSRF, isolation, replay and logout.
 - Concurrent competing writes and idempotent retry tests across independent PHP processes.
