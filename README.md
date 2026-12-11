@@ -1,2 +1,21 @@
-# DanehNegar
-Persian-first Coffee OS ☕ | Open-source coffee roasting, brewing, inventory, quality control &amp; cafe management platform for Iran. | سامانه تخصصی مدیریت صنعت قهوه ایران
+# DanehNegar | دانه‌نگار
+
+**Persian-first Coffee OS ☕ | از دانه تا کسب‌وکار**
+
+سامانه مستقل و فارسی‌محور مدیریت صنعت قهوه ایران؛ برای رستری، کافه، باریستا و آزمایشگاه کیفیت.
+
+> وضعیت: پیش‌نمونه توسعه، نه آماده استفاده تجاری.
+
+هسته رویدادمحور دریافت دانه، رست، ترکیب، دم‌آوری، ضایعات، کنترل کیفیت و دفتر موجودی. وزن به گرم، مبالغ به تومان صحیح و تاریخ‌ها در نمایش با تقویم شمسی و منطقه زمانی تهران.
+
+## آزمون
+Node.js 22+: `node --test tests/domain.test.mjs`
+
+## نقشه راه
+[برنامه توسعه](docs/ROADMAP.md) · [English](README.en.md)
+
+طراحی و برنامه‌نویسی: [م. امین عسکری | AminAskariX.ir](https://AminAskariX.ir)
+
+**PERSIAN ROOTS. DIGITAL FUTURE.**
+
+ریشه‌های ایرانی، آینده دیجیتال.
