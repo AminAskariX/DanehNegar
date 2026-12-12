@@ -166,5 +166,33 @@ with sync_playwright() as p:
     assert page.request.get(base+'/lots').json()==before
     assert page.request.get(endpoint+'/ingredients').json()==stock
     assert v.request.post(endpoint+'/ingredients',data={'ingredient_id':'forbidden','name':'x','unit':'g'},headers=vh).status==403
+    assert page.request.post(endpoint+'/ingredients/receipts',data={'receipt_id':'invalid-receipt','ingredient_id':'milk','quantity':0,'value_rial':0},headers=headers).status==422
+    assert page.request.post(endpoint+'/menu',data={**latte,'menu_id':'invalid-recipe','ingredients':[{'ingredient_id':'milk','quantity':0}]},headers=headers).status==422
+    assert page.request.post(endpoint+'/menu',data={**latte,'menu_id':'foreign-recipe','ingredients':[{'ingredient_id':'missing','quantity':1}]},headers=headers).status==404
+    assert not any(m['id']=='foreign-recipe' for m in page.request.get(endpoint).json()['menu'])
+    assert page.request.get(BASE+'/api/v1/workspaces/a/main/cafe/ingredients',headers=headers).status==403
+    page.get_by_role('button',name='به‌روزرسانی منو و موجودی').click()
+    page.get_by_label('نام ماده اولیه').fill('لیوان')
+    page.get_by_label('واحد ماده').select_option(value='piece')
+    page.get_by_role('button',name='ثبت ماده اولیه').click()
+    expect(page.get_by_role('status')).to_have_text('ماده اولیه ثبت شد.')
+    page.get_by_label('ماده خریداری‌شده').select_option(label='لیوان')
+    page.get_by_label('مقدار خرید (عدد)').fill('۱۰')
+    page.get_by_label('ارزش کل خرید (تومان)').fill('۱۰۰۰۰')
+    page.get_by_role('button',name='ثبت رسید خرید').click()
+    expect(page.get_by_role('status')).to_have_text('رسید خرید ثبت شد.')
+    cup=next(i for i in page.request.get(endpoint+'/ingredients').json()['ingredients'] if i['name']=='لیوان')
+    assert cup['quantity']==10 and cup['value_rial']==100000
+    page.get_by_label('نام نوشیدنی').fill('قهوه بیرون‌بر')
+    page.get_by_label('محموله قهوه').select_option(value='cart-coffee')
+    page.get_by_label('قیمت فروش (تومان)').fill('۱۲۰۰۰۰')
+    page.get_by_role('button',name='افزودن ماده به دستور').click()
+    page.get_by_label('ماده 1',exact=True).select_option(value=cup['id'])
+    page.get_by_label('مقدار (عدد)',exact=True).fill('۱')
+    page.get_by_role('button',name='ثبت نوشیدنی').click()
+    expect(page.get_by_role('status')).to_have_text('نوشیدنی ثبت شد.')
+    takeaway=next(m for m in page.request.get(endpoint).json()['menu'] if m['name']=='قهوه بیرون‌بر')
+    assert takeaway['ingredients'][0]['ingredient_id']==cup['id'] and takeaway['ingredients'][0]['quantity']==1
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     browser.close()
 print('PASS cafe browser: menu, atomic sale, receipt, replay, stock, overflow rollback and isolation')

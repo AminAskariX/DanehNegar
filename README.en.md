@@ -111,3 +111,5 @@ See [Roast Studio](docs/ROAST-STUDIO.md) for the initial Vue/Inertia page, CSV a
 [Cafe Manager](docs/CAFE-MANAGER.md): fixed drink menu, single-item sales with cup count, atomic coffee stock consumption, historical receipt and estimated non-coffee costs. Not a complete POS/payment system.
 
 Cafe Manager additionally supports atomic multi-item orders with grouped stock demand and cost-conserving receipt lines.
+
+[Ingredient Engine](docs/INGREDIENT-ENGINE.md): weighted-average non-coffee inventory, immutable receipts and recipe-driven atomic consumption in multi-item orders.

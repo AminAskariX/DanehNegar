@@ -50,7 +50,7 @@ final class CafeManager {
         return $this->scope($actor,$org,$branch,'read',false,function()use($org,$branch){
             return ['ingredients'=>$this->table('ingredients',$org,$branch)->orderBy('name')->orderBy('id')->get(),
                 'recent_receipts'=>$this->table('ingredient_receipts',$org,$branch)->orderByDesc('created_at')->orderByDesc('id')->limit(50)->get(),
-                'recent_consumption'=>DB::table('ingredient_consumption')->where('ingredient_consumption.organization_id',$org)->where('ingredient_consumption.branch_id',$branch)->join('cafe_orders as o',function($j){$j->on('ingredient_consumption.organization_id','=','o.organization_id')->on('ingredient_consumption.branch_id','=','o.branch_id')->on('ingredient_consumption.order_id','=','o.id');})->orderByDesc('o.created_at')->limit(50)->get(['ingredient_consumption.*','o.created_at'])];
+                'recent_consumption'=>DB::table('ingredient_consumption')->where('ingredient_consumption.organization_id',$org)->where('ingredient_consumption.branch_id',$branch)->join('cafe_orders as o',function($j){$j->on('ingredient_consumption.organization_id','=','o.organization_id')->on('ingredient_consumption.branch_id','=','o.branch_id')->on('ingredient_consumption.order_id','=','o.id');})->orderByDesc('o.created_at')->orderByDesc('o.id')->orderBy('ingredient_consumption.ingredient_id')->limit(50)->get(['ingredient_consumption.*','o.created_at'])];
         });
     }
     public function ingredient(string $actor,string $org,string $branch,string $id,string $name,string $unit):array{
