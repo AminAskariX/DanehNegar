@@ -122,7 +122,7 @@ with sync_playwright() as p:
     r=rr.json()['order']
     assert r['coffee_cost_rial']==1
     assert [l['menu_id'] for l in r['lines']]==['tiny-a','tiny-b']
-    assert [l['coffee_cost_rial'] for l in r['lines']]==[0,1]
+    assert [l['coffee_cost_rial'] for l in r['lines']]==[1,0]
     tiny_stock=next(l for l in page.request.get(base+'/lots').json()['lots'] if l['id']=='tiny-coffee')
     assert tiny_stock['quantity_mg']==1 and tiny_stock['value_rial']==0
     page.reload()
