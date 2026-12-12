@@ -95,3 +95,7 @@ Designed and developed by **[Amin Askari | AminAskariX.ir](https://AminAskariX.i
 
 ## Roast Studio
 See [Roast Studio](docs/ROAST-STUDIO.md) for the initial Vue/Inertia page, CSV analysis, temperature curves, rate of rise, development metrics and persistent profiles attached to real roast batches. Check CI for build and browser verification.
+
+## Coffee tools
+- [Roast Studio](docs/ROAST-STUDIO.md): elapsed-time reference comparison, observed turning point and cursor.
+- [Brew Studio](docs/BREW-STUDIO.md): water and beverage ratios, measured TDS and estimated extraction yield. Local calculator only at this stage.

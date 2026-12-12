@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — server foundation
+- Reference roast BT overlay, observed turning point, elapsed-time cursor and comparison coverage/RMSE.
+- Initial Persian Brew Studio with water/beverage ratios, TDS, estimated extraction yield and browser tests.
 - Persist immutable roast profiles attached to real roast batches, using historical input/output weights and scoped role checks.
 - Vue batch selector, paginated list, profile save/reload and API/browser coverage.
 - First Vue 3 / Inertia 3 / TypeScript roast analysis page with CSV validation, BT/ET/RoR charts, weight loss and development ratio.

@@ -6,7 +6,7 @@ with sync_playwright() as p:
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(BASE+'/login')
-    page.locator('[name=email]').fill('owner@example.test')
+    page.locator('[name=email]').fill('other@example.test')
     page.locator('[name=password]').fill('only-for-ci-password')
     page.get_by_role('button',name='ورود',exact=True).click()
     expect(page.get_by_role('heading',name='نمای کلی انبار')).to_be_visible()
