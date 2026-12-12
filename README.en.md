@@ -107,3 +107,5 @@ See [Roast Studio](docs/ROAST-STUDIO.md) for the initial Vue/Inertia page, CSV a
 [Water Lab](docs/WATER-LAB.md): calcium/magnesium hardness, measured or bicarbonate-estimated alkalinity, scoped water profiles and volumetric blending estimates.
 
 [Coffee Passport](docs/COFFEE-PASSPORT.md): scoped inventory-derived lineage, declared receipt provenance, historical costs and direct sensory records. No public certificate or verified geographic origin.
+
+[Cafe Manager](docs/CAFE-MANAGER.md): fixed drink menu, single-item sales with cup count, atomic coffee stock consumption, historical receipt and estimated non-coffee costs. Not a complete POS/payment system.

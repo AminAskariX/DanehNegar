@@ -51,10 +51,25 @@ with sync_playwright() as p:
     assert page.request.get(base+'/lots').json()==before
     assert page.request.get(base+'/operations/overflow-sale',headers=headers).status==404
     assert len(page.request.get(endpoint).json()['recent_sales'])==1
+    movements=page.request.get(base+'/passports/cafe-coffee',headers=headers).json()['recent_consumption']
+    assert len(movements)==1 and movements[0]['action']=='cafe_sale' and movements[0]['quantity_mg']==36000
     page.reload()
     page.get_by_label('فضای کار').select_option(label='b / main')
     expect(page.get_by_role('heading',name='اسپرسو کافه')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
+    v=browser.new_page()
+    v.goto(BASE+'/login')
+    v.locator('[name=email]').fill('water@example.test')
+    v.locator('[name=password]').fill('only-for-ci-password')
+    v.get_by_role('button',name='ورود',exact=True).click()
+    expect(v.get_by_role('heading',name='نمای کلی انبار')).to_be_visible()
+    token=v.request.get(BASE+'/session').json()['csrf_token']
+    vh={'Accept':'application/json','X-CSRF-TOKEN':token}
+    assert v.request.get(endpoint,headers=vh).status==200
+    assert v.request.post(endpoint+'/menu',data={**overflow,'menu_id':'barista-menu'},headers=vh).status==403
+    assert v.request.post(endpoint+'/sales',data=data,headers=vh).status==409
+    barista=v.request.post(endpoint+'/sales',data={'sale_id':'barista-sale','menu_id':menu['id'],'cups':1},headers=vh)
+    assert barista.status==200 and barista.json()['sale']['coffee_cost_rial']==180000
     browser.close()
 print('PASS cafe browser: menu, atomic sale, receipt, replay, stock, overflow rollback and isolation')

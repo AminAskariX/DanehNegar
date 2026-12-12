@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — server foundation
+- Cafe Manager: fixed scoped beverage menu, atomic coffee consumption and single-item sales receipts, exact integer cost and estimated non-coffee expenses, Passport sale distinction.
 - Coffee Passport: bounded, scoped inventory-derived ancestry, actual parent consumption edges, declared receipt provenance, original/current stock value and direct roast/sensory status.
 - Water Lab: scoped immutable concentration profiles, calcium/magnesium hardness, measured or bicarbonate-estimated alkalinity and volume-weighted source blending.
 - Explicit accessible names for sensory intensity controls.

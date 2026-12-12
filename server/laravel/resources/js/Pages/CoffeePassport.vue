@@ -11,7 +11,7 @@ type Node={lot:Lot;action:string;recorded_at:string;original:{quantity_mg:number
 type Edge={from:string;to:string;quantity_mg:number;value_rial:number};
 type Passport={root_id:string;nodes:Node[];edges:Edge[];recent_consumption:{id:string;action:string;recorded_at:string;quantity_mg:number;value_rial:number}[];consumption_has_more:boolean;has_roast_profile:boolean;recent_sensory:{id:string;created_at:string;assessment:{sample_code:string;descriptors:string[]}}[]};
 const labels:Record<Field,string>={country:'کشور',region:'منطقه',producer:'تولیدکننده / مزرعه',variety:'واریته',process:'فرآوری',supplier:'تأمین‌کننده',supplier_lot:'شناسه محموله تأمین‌کننده',notes:'یادداشت و مرجع اطلاعات'};
-const actions:Record<string,string>={receive:'ورود دانه',roast:'رست',blend:'ترکیب',brew:'دم‌آوری',waste:'ضایعات'};
+const actions:Record<string,string>={receive:'ورود دانه',roast:'رست',blend:'ترکیب',brew:'دم‌آوری',cafe_sale:'فروش کافه',waste:'ضایعات'};
 const blank=()=>Object.fromEntries(fields.map(k=>[k,''])) as Record<Field,string>;
 const spaces=ref<Workspace[]>([]),spaceIndex=ref(-1),lots=ref<Pick<Lot,'id'|'name'|'kind'|'quantity_mg'>[]>([]),lotId=ref(''),search=ref(''),query=ref(''),page=ref(1),more=ref(false),loading=ref(false),detailLoading=ref(false),saving=ref(false),notice=ref(''),data=ref<Passport|null>(null),origin=ref(blank());
 let seq=0,detailSeq=0;
