@@ -169,6 +169,7 @@ final class SqliteInventory
             if($this->query('SELECT 1 FROM operations WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$id])->fetchColumn())throw new RuntimeException('Operation id conflict');
             $menu=$this->query('SELECT * FROM cafe_menu WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$menuId])->fetch(PDO::FETCH_ASSOC);
             if(!$menu)throw new RuntimeException('Menu not found');
+            if($this->query('SELECT 1 FROM cafe_menu_ingredients WHERE organization_id=? AND branch_id=? AND menu_id=?',[$org,$branch,$menuId])->fetchColumn())throw new RuntimeException('Ingredient menu requires order');
             $qty=CafeMath::multiply((int)$menu['dose_mg'],$cups);
             $at=gmdate('Y-m-d\TH:i:s\Z');
             $hash=hash('sha256',json_encode(['cafe_sale',$menuId,$cups],JSON_THROW_ON_ERROR));
@@ -207,7 +208,7 @@ final class SqliteInventory
                 $r=json_decode($old['result_json'],true,512,JSON_THROW_ON_ERROR);$this->db->exec('COMMIT');return $r;
             }
             if($this->query('SELECT 1 FROM operations WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$id])->fetchColumn())throw new RuntimeException('Operation id conflict');
-            $lines=[];$groups=[];$revenue=0;$other=0;$quantity=0;
+            $lines=[];$groups=[];$ingredientGroups=[];$revenue=0;$other=0;$quantity=0;
             foreach($items as $item){
                 $m=$this->query('SELECT * FROM cafe_menu WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$item['menu_id']])->fetch(PDO::FETCH_ASSOC);
                 if(!$m)throw new RuntimeException('Menu not found');
@@ -215,7 +216,14 @@ final class SqliteInventory
                 $r=CafeMath::multiply((int)$m['price_rial'],$item['cups']);$e=CafeMath::multiply((int)$m['extra_rial'],$item['cups']);
                 $revenue=InventoryMath::add($revenue,$r);$other=InventoryMath::add($other,$e);$quantity=InventoryMath::add($quantity,$q);
                 $key=$m['lot_id'];$groups[$key]=InventoryMath::add($groups[$key]??0,$q);
-                $lines[]=['menu_id'=>$m['id'],'name'=>$m['name'],'lot'=>$m['lot_id'],'cups'=>$item['cups'],'dose_mg'=>(int)$m['dose_mg'],'price_rial'=>(int)$m['price_rial'],'quantity_mg'=>$q,'revenue_rial'=>$r,'estimated_other_rial'=>$e];
+                $recipe=$this->query('SELECT r.ingredient_id,r.quantity,i.name,i.unit FROM cafe_menu_ingredients r JOIN ingredients i ON i.organization_id=r.organization_id AND i.branch_id=r.branch_id AND i.id=r.ingredient_id WHERE r.organization_id=? AND r.branch_id=? AND r.menu_id=? ORDER BY r.ingredient_id',[$org,$branch,$m['id']])->fetchAll(PDO::FETCH_ASSOC);
+                $lineIngredients=[];
+                foreach($recipe as $ingredient){
+                    $k=$ingredient['ingredient_id'];$amount=CafeMath::multiply((int)$ingredient['quantity'],$item['cups']);
+                    $ingredientGroups[$k]=InventoryMath::add($ingredientGroups[$k]??0,$amount);
+                    $lineIngredients[]=['ingredient_id'=>$k,'name'=>$ingredient['name'],'unit'=>$ingredient['unit'],'quantity'=>$amount];
+                }
+                $lines[]=['ingredients'=>$lineIngredients,'menu_id'=>$m['id'],'name'=>$m['name'],'lot'=>$m['lot_id'],'cups'=>$item['cups'],'dose_mg'=>(int)$m['dose_mg'],'price_rial'=>(int)$m['price_rial'],'quantity_mg'=>$q,'revenue_rial'=>$r,'estimated_other_rial'=>$e];
             }
             $at=gmdate('Y-m-d\TH:i:s\Z');
             $this->query('INSERT INTO operations VALUES (?,?,?,?,?,?,?,?)',[$org,$branch,$id,$user,'brew',$hash,$at,'{}']);
@@ -225,20 +233,38 @@ final class SqliteInventory
                 $costs[$lot]=$this->consume($org,$branch,$id,(string)$lot,$q,'roasted');
                 $coffee=InventoryMath::add($coffee,$costs[$lot]);
             }
+            $ingredientCosts=[];$ingredientTotal=0;$ingredientUsed=[];$ingredientAllocated=[];
+            ksort($ingredientGroups,SORT_STRING);
+            foreach($ingredientGroups as $k=>$q){
+                $row=$this->query('SELECT quantity,value_rial FROM ingredients WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,(string)$k])->fetch(PDO::FETCH_ASSOC);
+                if(!$row||$q>(int)$row['quantity'])throw new RuntimeException('Insufficient ingredient stock');
+                $cost=InventoryMath::allocate((int)$row['value_rial'],$q,(int)$row['quantity']);
+                $this->query('UPDATE ingredients SET quantity=?,value_rial=? WHERE organization_id=? AND branch_id=? AND id=?',[(int)$row['quantity']-$q,(int)$row['value_rial']-$cost,$org,$branch,(string)$k]);
+                $ingredientCosts[$k]=$cost;$ingredientTotal=InventoryMath::add($ingredientTotal,$cost);
+            }
             // Cumulative proportional allocation makes line costs sum exactly to the lot movement.
             foreach($lines as &$line){
                 $k=$line['lot'];$used[$k]=($used[$k]??0)+$line['quantity_mg'];
                 $next=InventoryMath::allocate($costs[$k],$used[$k],$groups[$k]);
                 $line['coffee_cost_rial']=$next-($allocated[$k]??0);$allocated[$k]=$next;
-                $line['estimated_total_cost_rial']=InventoryMath::add($line['coffee_cost_rial'],$line['estimated_other_rial']);
+                $line['ingredient_cost_rial']=0;
+                foreach($line['ingredients'] as &$ingredient){
+                    $k=$ingredient['ingredient_id'];$ingredientUsed[$k]=($ingredientUsed[$k]??0)+$ingredient['quantity'];
+                    $next=InventoryMath::allocate($ingredientCosts[$k],$ingredientUsed[$k],$ingredientGroups[$k]);
+                    $ingredient['cost_rial']=$next-($ingredientAllocated[$k]??0);$ingredientAllocated[$k]=$next;
+                    $line['ingredient_cost_rial']=InventoryMath::add($line['ingredient_cost_rial'],$ingredient['cost_rial']);
+                }
+                unset($ingredient);
+                $line['estimated_total_cost_rial']=InventoryMath::add(InventoryMath::add($line['coffee_cost_rial'],$line['ingredient_cost_rial']),$line['estimated_other_rial']);
                 $line['estimated_contribution_rial']=$line['revenue_rial']-$line['estimated_total_cost_rial'];
             }
             unset($line);
-            $total=InventoryMath::add($coffee,$other);
-            $r=['id'=>$id,'cups'=>$cups,'quantity_mg'=>$quantity,'recorded_at'=>$at,'lines'=>$lines,'revenue_rial'=>$revenue,'coffee_cost_rial'=>$coffee,'estimated_other_rial'=>$other,'estimated_total_cost_rial'=>$total,'estimated_contribution_rial'=>$revenue-$total];
+            $total=InventoryMath::add(InventoryMath::add($coffee,$ingredientTotal),$other);
+            $r=['id'=>$id,'cups'=>$cups,'quantity_mg'=>$quantity,'recorded_at'=>$at,'lines'=>$lines,'ingredient_cost_rial'=>$ingredientTotal,'revenue_rial'=>$revenue,'coffee_cost_rial'=>$coffee,'estimated_other_rial'=>$other,'estimated_total_cost_rial'=>$total,'estimated_contribution_rial'=>$revenue-$total];
             $json=json_encode($r,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
             $this->query('UPDATE operations SET result_json=? WHERE organization_id=? AND branch_id=? AND id=?',[$json,$org,$branch,$id]);
             $this->query('INSERT INTO cafe_orders VALUES (?,?,?,?,?,?,?)',[$org,$branch,$id,$user,$hash,$json,$at]);
+            foreach($ingredientGroups as $k=>$q)$this->query('INSERT INTO ingredient_consumption VALUES (?,?,?,?,?,?)',[$org,$branch,$id,(string)$k,$q,$ingredientCosts[$k]]);
             $this->db->exec('COMMIT');return $r;
         }catch(Throwable $e){$this->db->exec('ROLLBACK');throw $e;}
     }

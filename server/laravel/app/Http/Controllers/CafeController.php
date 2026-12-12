@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 use App\Services\CafeManager;
 use DanehNegar\Domain\InventoryMath;
+use DanehNegar\Domain\IngredientUnits;
 use DanehNegar\Domain\SqliteInventory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ final class CafeController {
         catch(HttpException $e){throw $e;}
         catch(InvalidArgumentException $e){return response()->json(['message'=>'مقدار یا هزینه نامعتبر است.'],422);}
         catch(PDOException $e){if(in_array((int)($e->errorInfo[1]??0),[5,6],true))return response()->json(['message'=>'پایگاه داده مشغول است.'],503)->header('Retry-After','2');throw $e;}
-        catch(RuntimeException $e){$code=match($e->getMessage()){'Forbidden'=>403,'Menu not found','Lot not found in workspace'=>404,'Operation id conflict','Insufficient or incompatible stock'=>409,default=>500};if($code===500)throw $e;return response()->json(['message'=>match($code){403=>'دسترسی مجاز نیست.',404=>'منو یا محموله یافت نشد.',default=>'تعارض شناسه یا موجودی ناکافی است.'}],$code);}
+        catch(RuntimeException $e){$code=match($e->getMessage()){'Forbidden'=>403,'Menu not found','Lot not found in workspace'=>404,'Operation id conflict','Insufficient or incompatible stock','Insufficient ingredient stock','Ingredient menu requires order'=>409,default=>500};if($code===500)throw $e;return response()->json(['message'=>match($code){403=>'دسترسی مجاز نیست.',404=>'منو یا محموله یافت نشد.',default=>'تعارض شناسه یا موجودی ناکافی است.'}],$code);}
     }
     private function body(Request $r):array{
         if(!$r->isJson())throw new HttpException(415,'JSON لازم است.');
@@ -33,9 +34,25 @@ final class CafeController {
     }
     public function menu(Request $r,string $organization,string $branch,CafeManager $service){
         return $this->response(function()use($r,$organization,$branch,$service){
-            $p=$this->body($r);$keys=['menu_id','name','lot_id','dose_mg','price_rial','extra_rial'];
+            $p=$this->body($r);$recipe=IngredientUnits::recipe(array_key_exists('ingredients',$p)?$p['ingredients']:[]);unset($p['ingredients']);$keys=['menu_id','name','lot_id','dose_mg','price_rial','extra_rial'];
             if(count($p)!==count($keys)||array_diff($keys,array_keys($p))||!is_string($p['name'])||trim($p['name'])===''||strlen($p['name'])>800||preg_match('//u',$p['name'])!==1||!is_int($p['dose_mg'])||$p['dose_mg']<1||$p['dose_mg']>1000000||!is_int($p['price_rial'])||!is_int($p['extra_rial']))throw new InvalidArgumentException('Invalid menu');
-            return $service->create($this->actor($r),$organization,$branch,$this->id($p['menu_id']),['name'=>trim($p['name']),'lot_id'=>$this->id($p['lot_id']),'dose_mg'=>$p['dose_mg'],'price_rial'=>InventoryMath::checked($p['price_rial']),'extra_rial'=>InventoryMath::checked($p['extra_rial'])]);
+            return $service->create($this->actor($r),$organization,$branch,$this->id($p['menu_id']),['name'=>trim($p['name']),'lot_id'=>$this->id($p['lot_id']),'dose_mg'=>$p['dose_mg'],'price_rial'=>InventoryMath::checked($p['price_rial']),'extra_rial'=>InventoryMath::checked($p['extra_rial'])],$recipe);
+        });
+    }
+    public function ingredients(Request $r,string $organization,string $branch,CafeManager $service){
+        return $this->response(fn()=>$service->ingredients($this->actor($r),$organization,$branch));
+    }
+    public function ingredient(Request $r,string $organization,string $branch,CafeManager $service){
+        return $this->response(function()use($r,$organization,$branch,$service){
+            $p=$this->body($r);
+            if(count($p)!==3||!is_string($p['name']??null)||trim($p['name'])===''||strlen($p['name'])>800||preg_match('//u',$p['name'])!==1||!in_array($p['unit']??null,['g','ml','piece'],true))throw new InvalidArgumentException('Invalid ingredient');
+            return $service->ingredient($this->actor($r),$organization,$branch,$this->id($p['ingredient_id']??null),trim($p['name']),$p['unit']);
+        });
+    }
+    public function receipt(Request $r,string $organization,string $branch,CafeManager $service){
+        return $this->response(function()use($r,$organization,$branch,$service){
+            $p=$this->body($r);if(count($p)!==4||!is_int($p['value_rial']??null))throw new InvalidArgumentException('Invalid receipt');
+            return $service->receiveIngredient($this->actor($r),$organization,$branch,$this->id($p['receipt_id']??null),$this->id($p['ingredient_id']??null),IngredientUnits::quantity($p['quantity']??null),InventoryMath::checked($p['value_rial']));
         });
     }
     public function order(Request $r,string $organization,string $branch){
