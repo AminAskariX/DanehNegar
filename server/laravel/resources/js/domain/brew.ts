@@ -12,3 +12,21 @@ export function brewMetrics(i:BrewInput):BrewMetrics{
   if(ey!==null&&ey>100+1e-9)throw Error('بازده محاسبه‌شده بیش از صد درصد است؛ واحدها و اندازه‌گیری TDS را بررسی کنید.');
   return {beverageRatio:i.beverageG/i.doseG,waterRatio:i.waterG===null?null:i.waterG/i.doseG,extractionYield:ey===null?null:Math.min(100,ey),dissolvedSolidsG:solids,averageFlow:i.seconds===null?null:i.beverageG/i.seconds};
 }
+
+
+/** Exact conversion of a localized decimal string into bounded integer storage units. */
+export function scaledMeasurement(text:string,scale:0|2|3,max:number,min=0):number{
+  const s=text.trim().replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.');
+  if(s.length>32||!/^\d+(?:\.\d+)?$/.test(s))throw Error('عدد معتبر وارد کنید.');
+  const [whole,fraction='']=s.split('.');
+  if(fraction.length>scale)throw Error('دقت اعشار بیش از حد مجاز است.');
+  const n=BigInt(whole)*10n**BigInt(scale)+BigInt((fraction+'0'.repeat(scale)).slice(0,scale)||'0');
+  if(n<BigInt(min)||n>BigInt(max))throw Error('عدد خارج از بازه است.');
+  return Number(n);
+}
+export function brewPayload(i:{method:string;water:string;beverage:string;tds:string;seconds:string;temp:string;notes:string}){
+  const opt=(s:string,scale:0|2|3,max:number,min=0)=>s.trim()?scaledMeasurement(s,scale,max,min):null;
+  if(!['espresso','filter','immersion'].includes(i.method))throw Error('روش دم‌آوری نامعتبر است.');
+  if(new TextEncoder().encode(i.notes).length>2000)throw Error('یادداشت بیش از حد طولانی است.');
+  return {method:i.method,water_mg:opt(i.water,3,1000000000,1),beverage_mg:scaledMeasurement(i.beverage,3,1000000000,1),tds_bp:opt(i.tds,2,10000),seconds:opt(i.seconds,0,86400,1),temperature_centi:opt(i.temp,2,10000),notes:i.notes.trim()};
+}
