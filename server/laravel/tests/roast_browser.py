@@ -47,6 +47,9 @@ with sync_playwright() as p:
     page.get_by_label('بچ رست').select_option(label='E2E roast')
     expect(page.get_by_role('status')).to_have_text('پروفایل ثبت‌شده بازیابی شد.')
     expect(page.get_by_label('تخلیه (ثانیه)')).to_have_value('60')
+    page.get_by_label('بچ مرجع').select_option(label='E2E roast')
+    expect(page.locator('.comparison')).to_contain_text('۱۰۰٪')
+    expect(page.locator('.comparison')).to_contain_text('۰')
     page.set_viewport_size({'width':390,'height':844})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors

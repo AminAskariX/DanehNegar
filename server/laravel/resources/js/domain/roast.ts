@@ -45,3 +45,30 @@ export function analyze(samples:Sample[],m:Milestones,green:number,roasted:numbe
     dryingSeconds:m.yellow,maillardSeconds:m.yellow===null||m.firstCrack===null?null:m.firstCrack-m.yellow,
     peakBT:Math.max(...used.map(s=>s.bt)),ror:rateOfRise(used)};
 }
+
+
+/** Observed local minimum with a falling and rising neighbor. Not a sensor-calibrated event. */
+export function turningPoint(rows:Sample[]):Sample|null {
+  for(let i=1;i<rows.length-1;i++){
+    if(rows[i-1].bt<=rows[i].bt)continue;
+    let j=i;while(j+1<rows.length&&rows[j+1].bt===rows[i].bt)j++;
+    if(j+1<rows.length&&rows[j+1].bt>rows[i].bt)return rows[i];
+    i=j;
+  }
+  return null;
+}
+export function interpolateBT(rows:Sample[],seconds:number,maxGap=30):number|null{
+  if(!Number.isFinite(seconds)||!Number.isFinite(maxGap)||maxGap<=0||!rows.length||seconds<rows[0].seconds||seconds>rows.at(-1)!.seconds)return null;
+  let lo=0,hi=rows.length-1;
+  while(lo<=hi){const mid=(lo+hi)>>1;const r=rows[mid];if(r.seconds===seconds)return r.bt;if(r.seconds<seconds)lo=mid+1;else hi=mid-1}
+  const a=rows[hi],b=rows[lo];if(!a||!b||b.seconds-a.seconds>maxGap)return null;
+  return a.bt+(b.bt-a.bt)*(seconds-a.seconds)/(b.seconds-a.seconds);
+}
+/** Compare equally spaced elapsed-time samples, not normalized roast progress. */
+export function compareProfiles(a:Sample[],b:Sample[],step=5,maxGap=30){
+  if(!Number.isInteger(step)||step<1||step>60)throw Error('Invalid comparison step');
+  const end=Math.min(a.at(-1)?.seconds??0,b.at(-1)?.seconds??0);
+  let count=0,sum=0,squares=0,maxAbs=0,total=0;
+  for(let t=0;t<=end;t+=step){total++;const x=interpolateBT(a,t,maxGap),y=interpolateBT(b,t,maxGap);if(x===null||y===null)continue;const d=x-y;count++;sum+=d;squares+=d*d;maxAbs=Math.max(maxAbs,Math.abs(d))}
+  return {count,total,coverage:total?count/total:0,meanDelta:count?sum/count:null,rmse:count?Math.sqrt(squares/count):null,maxAbs:count?maxAbs:null};
+}
