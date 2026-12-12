@@ -105,3 +105,5 @@ See [Roast Studio](docs/ROAST-STUDIO.md) for the initial Vue/Inertia page, CSV a
 [Sensory Lab](docs/SENSORY-LAB.md): immutable scoped roast-batch assessments, internal descriptive intensity protocol, flavor descriptors and radar comparison. Not an official SCA score.
 
 [Water Lab](docs/WATER-LAB.md): calcium/magnesium hardness, measured or bicarbonate-estimated alkalinity, scoped water profiles and volumetric blending estimates.
+
+[Coffee Passport](docs/COFFEE-PASSPORT.md): scoped inventory-derived lineage, declared receipt provenance, historical costs and direct sensory records. No public certificate or verified geographic origin.

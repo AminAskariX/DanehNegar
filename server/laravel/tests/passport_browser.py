@@ -50,6 +50,14 @@ with sync_playwright() as p:
     assert page.request.get(base+'/lots').json()['lots']==lots
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
+    # A shared ancestor must be a single node with both genuine consumption edges.
+    nested={'operation_id':'passport-nested','action':'blend','payload':{'name':'Nested blend','components':[{'lot':roast,'quantity_mg':1000},{'lot':blend,'quantity_mg':1000}],'extra_rial':0}}
+    assert page.request.post(base+'/operations',data=nested,headers=headers).status==200
+    d=page.request.get(url+'/passport-nested').json()
+    assert len(d['nodes'])==5 and len(d['edges'])==5
+    assert len([n for n in d['nodes'] if n['lot']['id']==roast])==1
+    assert {(e['from'],e['to']) for e in d['edges'] if e['from']==roast}=={(roast,blend),(roast,'passport-nested')}
+    assert page.request.get(url+'/not-a-lot',headers=headers).status==404
     v=browser.new_page()
     login(v,'sensory_view')
     token=v.request.get(BASE+'/session').json()['csrf_token']

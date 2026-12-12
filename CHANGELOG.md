@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — server foundation
+- Coffee Passport: bounded, scoped inventory-derived ancestry, actual parent consumption edges, declared receipt provenance, original/current stock value and direct roast/sensory status.
 - Water Lab: scoped immutable concentration profiles, calcium/magnesium hardness, measured or bicarbonate-estimated alkalinity and volume-weighted source blending.
 - Explicit accessible names for sensory intensity controls.
 - Sensory Lab: scoped immutable roast-batch assessments, internal six-axis intensity protocol, optional liking, descriptors, radar comparison, and browser coverage.
