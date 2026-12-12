@@ -5,6 +5,7 @@ use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\WorkspaceAdminController;
 use App\Http\Controllers\RoastProfileController;
 use App\Http\Controllers\BrewSessionController;
+use App\Http\Controllers\BrewRecipeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', static fn()=>view('welcome'))->name('home');
@@ -28,6 +29,8 @@ Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
         Route::get('/roast-batches',[RoastProfileController::class,'index']);
         Route::get('/roast-batches/{batch}/profile',[RoastProfileController::class,'show'])->where('batch','[A-Za-z0-9_-]{1,128}');
         Route::post('/roast-batches/{batch}/profile',[RoastProfileController::class,'save'])->where('batch','[A-Za-z0-9_-]{1,128}');
+        Route::get('/brew-recipes',[BrewRecipeController::class,'index']);
+        Route::post('/brew-recipes/{operation}',[BrewRecipeController::class,'create'])->where('operation','[A-Za-z0-9_-]{1,128}');
         Route::get('/brew-sessions',[BrewSessionController::class,'index']);
         Route::get('/brew-sessions/{operation}',[BrewSessionController::class,'show'])->where('operation','[A-Za-z0-9_-]{1,128}');
         Route::post('/brew-sessions/{operation}',[BrewSessionController::class,'save'])->where('operation','[A-Za-z0-9_-]{1,128}');
