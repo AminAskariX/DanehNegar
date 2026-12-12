@@ -23,6 +23,8 @@ final class BrewSessionController{
     public function save(Request $r,string $organization,string $branch,string $operation,BrewSessions $sessions){
         if(!$r->isJson())return response()->json(['message'=>'درخواست JSON لازم است.'],415);
         if(strlen($r->getContent())>16000)return response()->json(['message'=>'داده بیش از حد بزرگ است.'],413);
-        return $this->response(fn()=>$sessions->save($this->actor($r),$organization,$branch,$operation,$r->json()->all()));
+        try{$p=json_decode($r->getContent(),true,512,JSON_THROW_ON_ERROR);}catch(\JsonException){return response()->json(['message'=>'JSON نامعتبر است.'],422);}
+        if(!is_array($p)||array_is_list($p))return response()->json(['message'=>'ساختار درخواست نامعتبر است.'],422);
+        return $this->response(fn()=>$sessions->save($this->actor($r),$organization,$branch,$operation,$p));
     }
 }

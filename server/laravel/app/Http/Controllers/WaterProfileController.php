@@ -19,7 +19,8 @@ final class WaterProfileController {
     public function create(Request $r,string $organization,string $branch,WaterProfiles $service){
         if(!$r->isJson())return response()->json(['message'=>'درخواست JSON لازم است.'],415);
         if(strlen($r->getContent())>16000)return response()->json(['message'=>'داده بیش از حد بزرگ است.'],413);
-        $p=$r->json()->all();
+        try{$p=json_decode($r->getContent(),true,512,JSON_THROW_ON_ERROR);}catch(\JsonException){return response()->json(['message'=>'JSON نامعتبر است.'],422);}
+        if(!is_array($p)||array_is_list($p))return response()->json(['message'=>'ساختار درخواست نامعتبر است.'],422);
         if(count($p)!==2||!is_string($p['profile_id']??null)||!preg_match('/\A[A-Za-z0-9_-]{1,128}\z/',$p['profile_id'])||!is_array($p['profile']??null))return response()->json(['message'=>'ساختار پروفایل نامعتبر است.'],422);
         return $this->response(fn()=>$service->create($this->actor($r),$organization,$branch,$p['profile_id'],$p['profile']));
     }
