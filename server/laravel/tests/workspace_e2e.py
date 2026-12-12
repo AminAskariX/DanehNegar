@@ -15,7 +15,7 @@ with sync_playwright() as p:
         return page.request.get(BASE+'/api/v1/workspaces/a/main/lots').json()['lots']
     def fill_action(label,fields):
         page.get_by_role('button',name=label,exact=True).click()
-        form=page.locator('.operation-form')
+        form=page.locator('form.operation-form').filter(has=page.locator('button.primary.wide'))
         for k,v in fields.items():
             f=form.locator('[name='+k+']')
             if f.evaluate('(el)=>el.tagName')=='SELECT':f.select_option(v)
