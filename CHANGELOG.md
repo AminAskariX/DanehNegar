@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — server foundation
+- Same-branch brew recipe library derived from immutable measured sessions, title search, pagination and replay-safe creation.
+- Recipe target loading keeps reference TDS separate from new measurements; no stock movement.
 - Persist measured brew sessions against existing stock consumption, exact localized units and historical coffee cost; replay-safe with no duplicate stock movement.
 - Persian journal, scoped authorization, browser persistence and validation tests.
 - Reference roast BT overlay, observed turning point, elapsed-time cursor and comparison coverage/RMSE.

@@ -92,6 +92,9 @@ with sync_playwright() as p:
     expect(page.get_by_test_id('ey')).to_have_text('—')
     expect(page.get_by_label('مصرف ثبت‌شده')).to_have_value('')
     assert page.request.get(path+'/lots',headers=headers).json()==before
+    page.reload()
+    page.get_by_label('فضای کار').select_option(label='b / main')
+    expect(page.get_by_role('heading',name='اسپرسو استاندارد')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
     browser.close()
