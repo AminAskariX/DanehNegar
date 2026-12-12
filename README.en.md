@@ -101,3 +101,5 @@ See [Roast Studio](docs/ROAST-STUDIO.md) for the initial Vue/Inertia page, CSV a
 - [Brew Studio](docs/BREW-STUDIO.md): water and beverage ratios, measured TDS and estimated extraction yield. Local analysis plus persistent measurements attached to committed inventory consumption, including historical coffee cost.
 
 [Recipe Library](docs/RECIPE-LIBRARY.md): immutable reusable targets derived from measured brew sessions, scoped search and loading without copying observed TDS as a new measurement.
+
+[Sensory Lab](docs/SENSORY-LAB.md): immutable scoped roast-batch assessments, internal descriptive intensity protocol, flavor descriptors and radar comparison. Not an official SCA score.

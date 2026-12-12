@@ -46,6 +46,12 @@ with sync_playwright() as p:
     page.get_by_label('ارزیابی اول').select_option(value='sensory-second')
     page.get_by_label('ارزیابی مرجع').select_option(value=row['id'])
     expect(page.locator('.radar-b')).to_be_visible()
+    page.get_by_label('بچ ارزیابی').select_option(value=batch)
+    page.get_by_label('فقط بچ انتخاب‌شده').check()
+    expect(page.get_by_label('ارزیابی اول').locator('option')).to_have_count(3)
+    page.get_by_label('فقط بچ انتخاب‌شده').uncheck()
+    page.get_by_label('ارزیابی اول').select_option(value='sensory-second')
+    page.get_by_label('ارزیابی مرجع').select_option(value=row['id'])
     expect(page.locator('.brew-results')).to_contain_text('۱')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors

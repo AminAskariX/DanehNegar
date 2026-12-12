@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — server foundation
+- Sensory Lab: scoped immutable roast-batch assessments, internal six-axis intensity protocol, optional liking, descriptors, radar comparison, and browser coverage.
 - Same-branch brew recipe library derived from immutable measured sessions, title search, pagination and replay-safe creation.
 - Recipe target loading keeps reference TDS separate from new measurements; no stock movement.
 - Persist measured brew sessions against existing stock consumption, exact localized units and historical coffee cost; replay-safe with no duplicate stock movement.

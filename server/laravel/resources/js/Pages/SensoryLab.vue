@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed,ref,onMounted,watch} from 'vue';
+import {computed,ref,onMounted,onUnmounted,watch} from 'vue';
 import {Head} from '@inertiajs/vue3';
 import {axes,radarPoints,differences,type Intensity,type Axis} from '../domain/sensory.ts';
 const props=defineProps<{workspaceUrl:string;apiBase:string;csrfToken:string}>();
@@ -26,10 +26,13 @@ async function api<T>(url:string,body?:unknown):Promise<T>{const r=await fetch(u
 function err(e:unknown){return e instanceof Error?e.message:'خطای ارتباط با سرور'}
 function reset(){code.value='';scores.value={aroma:null,acidity:null,sweetness:null,bitterness:null,body:null,aftertaste:null};liking.value=null;tags.value='';notes.value=''}
 async function loadRecords(n=1){const g=++recordSeq;records.value=[];firstId.value='';secondId.value='';if(!workspace.value)return;try{const d=await api<{assessments:Entry[];page:number;has_more:boolean}>(endpoint()+'/sensory-assessments?page='+n+(filter.value&&batchId.value?'&batch_id='+encodeURIComponent(batchId.value):''));if(g!==recordSeq)return;records.value=d.assessments;page.value=d.page;more.value=d.has_more;firstId.value=d.assessments[0]?.id??'';}catch(e){if(g===recordSeq)message.value=err(e)}}
-async function loadBatches(n=1){const g=++seq;batchId.value='';batches.value=[];reset();if(!workspace.value){loading.value=false;return}loading.value=true;try{const d=await api<{batches:Batch[];page:number;has_more:boolean}>(endpoint()+'/roast-batches?page='+n);if(g!==seq)return;batches.value=d.batches;batchPage.value=d.page;batchMore.value=d.has_more;}catch(e){if(g===seq)message.value=err(e)}finally{if(g===seq)loading.value=false}}
+async function loadBatches(n=1){const g=++seq;batchId.value='';batches.value=[];batchMore.value=false;reset();if(!workspace.value){loading.value=false;return}loading.value=true;try{const d=await api<{batches:Batch[];page:number;has_more:boolean}>(endpoint()+'/roast-batches?page='+n);if(g!==seq)return;batches.value=d.batches;batchPage.value=d.page;batchMore.value=d.has_more;}catch(e){if(g===seq)message.value=err(e)}finally{if(g===seq)loading.value=false}}
 watch(spaceIndex,()=>{filter.value=false;message.value='';void loadBatches();void loadRecords()});
-watch([filter,batchId],()=>{if(filter.value)void loadRecords();});
-onMounted(async()=>{try{spaces.value=(await api<{workspaces:Workspace[]}>(props.apiBase)).workspaces}catch(e){message.value=err(e)}});
+watch(filter,()=>{void loadRecords()});
+watch(batchId,()=>{if(!batchId.value&&filter.value)filter.value=false;else if(filter.value)void loadRecords()});
+function warnPending(e:BeforeUnloadEvent){if(pending.value){e.preventDefault();e.returnValue=''}}
+onMounted(async()=>{window.addEventListener('beforeunload',warnPending);try{spaces.value=(await api<{workspaces:Workspace[]}>(props.apiBase)).workspaces}catch(e){message.value=err(e)}});
+onUnmounted(()=>window.removeEventListener('beforeunload',warnPending));
 async function submit(){if(!valid.value)return;try{if(!globalThis.crypto?.randomUUID)throw Error('برای ثبت امن از HTTPS یا localhost استفاده کنید.');const descriptors=tags.value.split(/[,،]/).map(s=>s.trim()).filter(Boolean);if(descriptors.length>12)throw Error('حداکثر ۱۲ توصیف وارد کنید.');pending.value={url:endpoint()+'/sensory-assessments/'+encodeURIComponent(batchId.value),body:{assessment_id:crypto.randomUUID(),assessment:{protocol:'dn-intensity-v1',sample_code:code.value.trim(),intensity:Object.fromEntries(axes.map(a=>[a,scores.value[a]])) as Intensity,liking:liking.value,descriptors,notes:notes.value.trim()}}};await retry()}catch(e){message.value=err(e)}}
 async function retry(){if(!pending.value||busy.value)return;busy.value=true;message.value='';try{await api(pending.value.url,pending.value.body);pending.value=null;reset();await loadRecords();message.value='ارزیابی حسی ثبت شد.'}catch(e){const status=(e as {status?:number})?.status;if(status&&[400,403,404,409,413,415,422].includes(status))pending.value=null;message.value=err(e)+(pending.value?'؛ نتیجه نامشخص است. همان شناسه را دوباره ارسال کنید.':'')}finally{busy.value=false}}
 </script>
