@@ -2,3 +2,7 @@
 /vendor/
 /database/*.sqlite
 /storage/*.key
+
+/node_modules/
+/public/build/
+/public/hot
