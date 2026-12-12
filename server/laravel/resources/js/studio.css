@@ -16,3 +16,5 @@
 .passport-node{margin:10px 0}.passport-edge{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.passport-edge p{margin:4px 0}.origin-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin:12px 0}.origin-list dt{color:var(--muted)}.origin-list dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 
 .cafe-form{border:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cafe-form .wide{grid-column:1/-1}.studio .brew-results strong{overflow-wrap:anywhere}
+
+.cart-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.cart-controls button{min-width:36px}

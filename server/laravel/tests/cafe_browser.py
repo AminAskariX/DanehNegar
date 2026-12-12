@@ -71,5 +71,44 @@ with sync_playwright() as p:
     assert v.request.post(endpoint+'/sales',data=data,headers=vh).status==409
     barista=v.request.post(endpoint+'/sales',data={'sale_id':'barista-sale','menu_id':menu['id'],'cups':1},headers=vh)
     assert barista.status==200 and barista.json()['sale']['coffee_cost_rial']==180000
+    # Multi-item order: two drinks share one lot, a third uses a separate lot.
+    receipt2={'operation_id':'cart-coffee','action':'receive','payload':{'name':'Cart coffee','kind':'roasted','quantity_mg':100000,'value_rial':2000000}}
+    assert page.request.post(base+'/operations',data=receipt2,headers=headers).status==200
+    m2={'menu_id':'cart-shared','name':'ریسترتو','lot_id':'cafe-coffee','dose_mg':12000,'price_rial':800000,'extra_rial':100000}
+    m3={'menu_id':'cart-separate','name':'قهوه دوم','lot_id':'cart-coffee','dose_mg':10000,'price_rial':600000,'extra_rial':0}
+    for m in (m2,m3):assert page.request.post(endpoint+'/menu',data=m,headers=headers).status==200
+    before=page.request.get(base+'/lots').json()
+    bad={'order_id':'cart-too-many','items':[{'menu_id':menu['id'],'cups':2},{'menu_id':'cart-shared','cups':2},{'menu_id':'cart-separate','cups':1}]}
+    assert page.request.post(endpoint+'/orders',data=bad,headers=headers).status==409
+    assert page.request.get(base+'/lots').json()==before
+    assert page.request.get(base+'/operations/cart-too-many',headers=headers).status==404
+    assert page.request.post(endpoint+'/orders',data={'order_id':'duplicate','items':[{'menu_id':menu['id'],'cups':1}]*2},headers=headers).status==422
+    page.get_by_role('button',name='به‌روزرسانی منو و موجودی').click()
+    for mid in (menu['id'],'cart-shared','cart-separate'):
+        page.get_by_label('نوشیدنی',exact=True).select_option(value=mid)
+        page.get_by_label('تعداد فنجان').fill('۱')
+        page.get_by_role('button',name='افزودن به سبد').click()
+    expect(page.get_by_test_id('cart-coffee')).to_have_text('۵۰٬۰۰۰ تومان')
+    expect(page.get_by_test_id('cart-revenue')).to_have_text('۲۴۰٬۰۰۰ تومان')
+    page.get_by_role('button',name='ثبت یکپارچه سفارش').click()
+    expect(page.get_by_role('status')).to_have_text('سفارش ثبت شد.')
+    expect(page.get_by_test_id('order-cost')).to_have_text('هزینه قهوه: ۵۰٬۰۰۰ تومان')
+    o=page.request.get(endpoint).json()['recent_orders'][0]
+    assert o['cups']==3 and o['coffee_cost_rial']==500000 and o['estimated_total_cost_rial']==800000
+    assert sum(l['coffee_cost_rial'] for l in o['lines'])==o['coffee_cost_rial']
+    after=page.request.get(base+'/lots').json()
+    remaining={l['id']:l['quantity_mg'] for l in after['lots']}
+    assert remaining['cafe-coffee']==16000 and remaining['cart-coffee']==90000
+    payload={'order_id':o['id'],'items':[{'menu_id':l['menu_id'],'cups':l['cups']} for l in reversed(o['lines'])]}
+    assert page.request.post(endpoint+'/orders',data=payload,headers=headers).json()['order']==o
+    assert v.request.post(endpoint+'/orders',data=payload,headers=vh).status==409
+    assert page.request.get(base+'/lots').json()==after
+    assert page.request.get(base+'/brew-sessions/'+o['id'],headers=headers).status==404
+    movements=page.request.get(base+'/passports/cafe-coffee',headers=headers).json()['recent_consumption']
+    assert len([m for m in movements if m['id']==o['id'] and m['quantity_mg']==30000 and m['action']=='cafe_sale'])==1
+    page.reload()
+    page.get_by_label('فضای کار').select_option(label='b / main')
+    expect(page.get_by_role('heading',name='سفارش‌های چندمحصولی اخیر')).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     browser.close()
 print('PASS cafe browser: menu, atomic sale, receipt, replay, stock, overflow rollback and isolation')
