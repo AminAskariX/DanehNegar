@@ -4,7 +4,7 @@ import {parseSamples,number,analyze,rateOfRise} from '../resources/js/domain/roa
 const samples=parseSamples('seconds,bt,et\n0,100,150\n15,105,155\n30,110,160\n45,115,\n60,120,170');
 test('Persian numerals and decimal separator',()=>assert.equal(number('۱۸٫۵'),18.5));
 test('strict CSV and timestamps',()=>{for(const t of ['0,1,2','1,1,2\n2,2,3','0,1,2\n0,2,3','0,1,2\n1,NaN,3','0,1,2\n1,800,3'])assert.throws(()=>parseSamples(t));assert.equal(samples[3].et,null)});
-test('trailing RoR with interpolated boundary',()=>{assert.deepEqual(rateOfRise(samples,30),[null,null,20,20,20]);assert.equal(rateOfRise(samples,20)[2],20)});
+test('trailing RoR with interpolated boundary',()=>{assert.deepEqual(rateOfRise(samples,30),[null,null,20,20,20]);assert.ok(Math.abs(rateOfRise(samples,20)[2]!-20)<1e-10)});
 test('loss and development ratio',()=>{const r=analyze(samples,{yellow:15,firstCrack:45,drop:60},1000,840);assert.equal(r.lossPercent,16);assert.equal(r.dtr,25);assert.equal(r.developmentSeconds,15);assert.equal(r.maillardSeconds,30)});
 test('unknown milestones are not invented',()=>{const r=analyze(samples,{yellow:null,firstCrack:null,drop:60},1000,840);assert.equal(r.dtr,null);assert.equal(r.maillardSeconds,null)});
 test('reject invalid milestones and weights',()=>{assert.throws(()=>analyze(samples,{yellow:45,firstCrack:15,drop:60},1000,840));assert.throws(()=>analyze(samples,{yellow:null,firstCrack:null,drop:70},1000,840));assert.throws(()=>analyze(samples,{yellow:null,firstCrack:null,drop:60},840,1000))});
