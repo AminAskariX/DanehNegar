@@ -87,3 +87,4 @@ jobs:
           python3 tests/management_integration.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/management_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/roast_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/brew_browser.py || { cat /tmp/dn-laravel.log; exit 1; }

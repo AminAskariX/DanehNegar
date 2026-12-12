@@ -12,6 +12,7 @@ Route::get('/session',[SessionController::class,'token'])->middleware('throttle:
 Route::post('/login',[SessionController::class,'login'])->middleware(['guest','throttle:dn-login']);
 Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
     Route::get('/studio/roast',static fn()=>\Inertia\Inertia::render('RoastStudio',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token()]))->name('studio.roast');
+    Route::get('/studio/brew',static fn()=>\Inertia\Inertia::render('BrewStudio',['workspaceUrl'=>route('workspace')]))->name('studio.brew');
     Route::post('/logout',[SessionController::class,'logout'])->name('logout');
     Route::get('/workspace',static fn()=>response()->view('workspace')->header('Cache-Control','no-store'))->name('workspace');
     Route::get('/api/v1/workspaces',[InventoryController::class,'workspaces']);

@@ -5,7 +5,7 @@
   "scripts": {
     "build": "vite build",
     "typecheck": "vue-tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/roast.test.mts"
+    "test": "node --experimental-strip-types --test tests/*.test.mts"
   },
   "dependencies": {
     "@inertiajs/vue3": "^3.0.0",
