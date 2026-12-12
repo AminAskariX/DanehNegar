@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — server foundation
+- Organization naming, branch creation, owner-only staff role and branch management, immediate deactivation and workspace audit history.
+- Persian management page, named workspace labels, trusted local staff provisioning and scoped committed-operation lookup.
 - Independent named authentication rate limits and credential throttling checks.
 - Connected Persian Blade workspace, branch selection, precise decimal input, stock forms and same-ID retry.
 - Mocked and real-browser workspace integration checks added to CI.

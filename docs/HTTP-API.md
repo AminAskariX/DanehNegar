@@ -38,3 +38,18 @@ Detailed brew measurements and waste reasons are not persisted by this reference
 Status codes: 401 unauthenticated, 403 forbidden, 404 lot not found in authorized workspace, 409 stock or id conflict, 415 non-JSON mutation, 419 invalid CSRF, 422 invalid payload, 429 rate limited, 503 temporary SQLite lock. No raw database exception is returned. Login is rate limited; HTTPS and hardened production deployment remain prerequisites.
 
 The current implementation is a development interface, not a finalized public API. The browser-only prototype is independent; do not assume that its local data is synced to the server.
+
+## Organization management
+Only an active organization-wide owner may access these endpoints. All mutations require a valid session and CSRF token.
+
+| Method | Path | Payload |
+| --- | --- | --- |
+| GET | /api/v1/organizations/{organization}/management | — |
+| POST | /api/v1/organizations/{organization}/name | name |
+| POST | /api/v1/organizations/{organization}/branches | name |
+| POST | /api/v1/organizations/{organization}/members/{member} | branch_id, role, active (boolean) |
+
+An owner membership cannot be changed here. Staff must already belong to the organization; new staff accounts are provisioned by a trusted local console operator. All changes are recorded with actor and UTC timestamp. A disabled membership loses access immediately on the next authorized operation.
+
+## Operation status
+GET /api/v1/workspaces/{organization}/{branch}/operations/{operation} returns a committed operation's id, action, UTC timestamp and stored result, restricted to its original actor with current read access. 404 means no matching committed record was visible in the read snapshot; it does not prove that an in-flight write failed. Use the same operation ID and identical payload for a retry, never generate a new ID merely because the response was lost. Browser restart recovery is not yet implemented.

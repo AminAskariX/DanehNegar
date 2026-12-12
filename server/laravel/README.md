@@ -24,4 +24,12 @@ See [API reference](../../docs/HTTP-API.md). Use CSRF tokens for writes and only
 
 ## Deployment limitations
 
-Not a production installation. SQLite reference storage only. Composer lockfile still outstanding. Team administration, registration, password recovery, MFA, full UI, MySQL migrations, backup and security review are outstanding. In a future HTTPS deployment set APP_ENV=production, APP_DEBUG=false and SESSION_SECURE_COOKIE=true, use a unique APP_KEY and isolate the public document root. Never serve the project root or .env, never use artisan serve in production. Review throttling, host/proxy trust and cookie settings before deployment.
+Not a production installation. SQLite reference storage only. Composer lockfile still outstanding. Owner-only branch creation, member reassignment, role changes and deactivation are available. Self-service invitations, registration, password recovery, MFA, final UI, MySQL migrations, backup and security review remain outstanding. In a future HTTPS deployment set APP_ENV=production, APP_DEBUG=false and SESSION_SECURE_COOKIE=true, use a unique APP_KEY and isolate the public document root. Never serve the project root or .env, never use artisan serve in production. Review throttling, host/proxy trust and cookie settings before deployment.
+
+## Staff and branch management
+Open the management link in the authenticated workspace as an organization-wide owner. Change organization name, create branches, and manage existing staff memberships. Create new staff accounts using a trusted local administrator terminal:
+
+```bash
+php artisan dn:staff ORGANIZATION_ID BRANCH_ID staff@example.com "Staff name" barista
+```
+The command prompts privately for the password and refuses existing accounts. This is a local provisioning tool, not an invitation flow. Changes are recorded in the workspace audit table. Do not share production passwords or use the CI fixtures. Operation status can be queried through the authenticated API with its original operation ID; this does not restore a pending request after browser reload.

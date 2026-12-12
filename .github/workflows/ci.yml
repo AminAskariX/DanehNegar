@@ -12,7 +12,7 @@ jobs:
           node-version: '22'
       - run: node --check src/app.mjs && node --check src/domain.mjs && node --check sw.js
       - run: node --test tests/*.test.mjs server/laravel/tests/workspace.test.mjs
-      - run: node --check server/laravel/public/assets/workspace.mjs
+      - run: node --check server/laravel/public/assets/workspace.mjs && node --check server/laravel/public/assets/management.mjs
   browser:
     runs-on: ubuntu-24.04
     steps:
@@ -79,3 +79,4 @@ jobs:
           python3 tests/http_integration.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/workspace_e2e.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/management_integration.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/management_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
