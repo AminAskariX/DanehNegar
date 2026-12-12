@@ -96,3 +96,4 @@ jobs:
           python3 tests/sensory_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/water_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/passport_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/cafe_browser.py || { cat /tmp/dn-laravel.log; exit 1; }

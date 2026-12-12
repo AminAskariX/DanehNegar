@@ -15,7 +15,7 @@ export function brewMetrics(i:BrewInput):BrewMetrics{
 
 
 /** Exact conversion of a localized decimal string into bounded integer storage units. */
-export function scaledMeasurement(text:string,scale:0|2|3,max:number,min=0):number{
+export function scaledMeasurement(text:string,scale:0|1|2|3,max:number,min=0):number{
   const s=text.trim().replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.');
   if(s.length>32||!/^\d+(?:\.\d+)?$/.test(s))throw Error('عدد معتبر وارد کنید.');
   const [whole,fraction='']=s.split('.');
