@@ -6,3 +6,5 @@
 .example{margin-top:12px}.brew-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.brew-results article{border:1px solid var(--line);border-radius:12px;padding:12px}.brew-results small{display:block;color:var(--muted)}.brew-results strong{font-size:clamp(18px,3vw,26px)}
 
 .brew-results{margin-top:12px}.batch-picker select{max-width:100%}.panel textarea{margin-top:4px}
+
+.recipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:12px 0}.recipe-card{border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;overflow-wrap:anywhere}.recipe-card h3{margin:0}.recipe-instructions{white-space:pre-wrap}

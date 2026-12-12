@@ -64,6 +64,34 @@ with sync_playwright() as p:
     page.get_by_label('مصرف ثبت‌شده').select_option(value='brew-measurement')
     expect(page.get_by_role('status')).to_have_text('جلسه ثبت‌شده بازیابی شد.')
     expect(page.get_by_test_id('ey')).to_have_text('۲۰٪')
+    # Recipe uses the immutable measured session, not a client-provided target payload.
+    page.get_by_label('نام دستور').fill('اسپرسو استاندارد')
+    page.get_by_label('دستورالعمل').fill('آسیاب و توزیع یکنواخت')
+    page.get_by_role('button',name='ذخیره به‌عنوان دستور').click()
+    expect(page.get_by_test_id('recipe-status')).to_have_text('دستور دم‌آوری ذخیره شد.')
+    endpoint=path+'/brew-recipes'
+    payload={'title':'اسپرسو استاندارد','instructions':'آسیاب و توزیع یکنواخت'}
+    assert page.request.post(endpoint+'/brew-measurement',data=payload,headers=headers).status==200
+    assert page.request.post(endpoint+'/brew-measurement',data={**payload,'title':'دیگر'},headers=headers).status==409
+    assert page.request.post(endpoint+'/brew-receipt',data=payload,headers=headers).status==404
+    assert page.request.post(endpoint+'/brew-measurement',data={**payload,'dose_mg':1},headers=headers).status==422
+    assert page.request.post(endpoint+'/brew-measurement',data=payload,headers={'Accept':'application/json'}).status==419
+    assert page.request.get(BASE+'/api/v1/workspaces/a/main/brew-recipes',headers=headers).status==403
+    rows=page.request.get(endpoint,headers=headers).json()['recipes']
+    assert len(rows)==1 and rows[0]['targets']['dose_mg']==18000 and rows[0]['reference_tds_bp']==1000
+    assert 'tds_bp' not in rows[0]['targets']
+    page.get_by_label('جست‌وجوی دستور').fill('ناموجود')
+    page.get_by_role('button',name='جست‌وجو',exact=True).click()
+    expect(page.get_by_text('دستوری در این فهرست نیست.')).to_be_visible()
+    page.get_by_label('جست‌وجوی دستور').fill('استاندارد')
+    page.get_by_role('button',name='جست‌وجو',exact=True).click()
+    page.get_by_role('button',name='بارگذاری اهداف دستور').click()
+    expect(page.get_by_label('دوز خشک (گرم)')).to_have_value('18')
+    expect(page.get_by_label('وزن نوشیدنی (گرم)')).to_have_value('36')
+    expect(page.get_by_label('TDS (درصد، اختیاری)')).to_have_value('')
+    expect(page.get_by_test_id('ey')).to_have_text('—')
+    expect(page.get_by_label('مصرف ثبت‌شده')).to_have_value('')
+    assert page.request.get(path+'/lots',headers=headers).json()==before
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
     browser.close()
