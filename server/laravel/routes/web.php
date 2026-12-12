@@ -4,6 +4,7 @@ use App\Http\Controllers\SessionController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\WorkspaceAdminController;
 use App\Http\Controllers\RoastProfileController;
+use App\Http\Controllers\BrewSessionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', static fn()=>view('welcome'))->name('home');
@@ -12,7 +13,7 @@ Route::get('/session',[SessionController::class,'token'])->middleware('throttle:
 Route::post('/login',[SessionController::class,'login'])->middleware(['guest','throttle:dn-login']);
 Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
     Route::get('/studio/roast',static fn()=>\Inertia\Inertia::render('RoastStudio',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token()]))->name('studio.roast');
-    Route::get('/studio/brew',static fn()=>\Inertia\Inertia::render('BrewStudio',['workspaceUrl'=>route('workspace')]))->name('studio.brew');
+    Route::get('/studio/brew',static fn()=>\Inertia\Inertia::render('BrewStudio',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token(),'actorId'=>(string)auth()->id()]))->name('studio.brew');
     Route::post('/logout',[SessionController::class,'logout'])->name('logout');
     Route::get('/workspace',static fn()=>response()->view('workspace')->header('Cache-Control','no-store'))->name('workspace');
     Route::get('/api/v1/workspaces',[InventoryController::class,'workspaces']);
@@ -27,6 +28,9 @@ Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
         Route::get('/roast-batches',[RoastProfileController::class,'index']);
         Route::get('/roast-batches/{batch}/profile',[RoastProfileController::class,'show'])->where('batch','[A-Za-z0-9_-]{1,128}');
         Route::post('/roast-batches/{batch}/profile',[RoastProfileController::class,'save'])->where('batch','[A-Za-z0-9_-]{1,128}');
+        Route::get('/brew-sessions',[BrewSessionController::class,'index']);
+        Route::get('/brew-sessions/{operation}',[BrewSessionController::class,'show'])->where('operation','[A-Za-z0-9_-]{1,128}');
+        Route::post('/brew-sessions/{operation}',[BrewSessionController::class,'save'])->where('operation','[A-Za-z0-9_-]{1,128}');
         Route::get('/lots',[InventoryController::class,'lots']);
         Route::post('/operations',[InventoryController::class,'execute']);
         Route::get('/operations/{operation}',[InventoryController::class,'status'])->where('operation','[A-Za-z0-9_-]{1,128}');
