@@ -38,6 +38,14 @@ with sync_playwright() as p:
     page.get_by_label('زمان کل (ثانیه، اختیاری)').fill('۳۰')
     page.get_by_label('دمای آب (°C، اختیاری)').fill('۹۳')
     page.get_by_label('یادداشت دم‌آوری').fill('آزمون ثبت')
+    url=path+'/brew-sessions/brew-measurement'
+    valid={'method':'espresso','water_mg':None,'beverage_mg':36000,'tds_bp':1000,'seconds':30,'temperature_centi':9300,'notes':'آزمون ثبت'}
+    assert page.request.post(url,data=valid,headers={'Accept':'application/json'}).status==419
+    assert page.request.post(url,data={**valid,'dose_mg':1},headers=headers).status==422
+    assert page.request.post(url,data={**valid,'coffee_cost_rial':0},headers=headers).status==422
+    assert page.request.post(url,data={**valid,'tds_bp':10001},headers=headers).status==422
+    assert page.request.get(url,headers=headers).json()['session'] is None
+    assert page.request.get(path+'/lots',headers=headers).json()==before
     page.get_by_role('button',name='ثبت جلسه دم‌آوری').click()
     expect(page.get_by_role('status')).to_have_text('جلسه دم‌آوری ثبت شد.')
     url=path+'/brew-sessions/brew-measurement'

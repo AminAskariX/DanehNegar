@@ -40,4 +40,4 @@ The authenticated `/studio/roast` page introduces Vue 3, Inertia 3, TypeScript a
 Roast Studio also supports attaching an immutable temperature profile to an existing roast batch. Historical input/output weights are derived from stock movements. Profile storage does not post stock movements.
 
 ## Coffee analysis tools
-Roast Studio now supports a same-branch saved reference overlay and elapsed-time comparison. The new authenticated `/studio/brew` page computes beverage/water ratios and estimated extraction yield locally; it does not persist recipes or consume stock. See [Brew Studio](../../docs/BREW-STUDIO.md).
+Roast Studio now supports a same-branch saved reference overlay and elapsed-time comparison. The new authenticated `/studio/brew` page computes beverage/water ratios and estimated extraction yield locally; it also attaches measurements to committed brew operations and displays historical coffee cost. It does not create new inventory consumption or persist reusable recipes. See [Brew Studio](../../docs/BREW-STUDIO.md).

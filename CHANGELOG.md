@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — server foundation
+- Persist measured brew sessions against existing stock consumption, exact localized units and historical coffee cost; replay-safe with no duplicate stock movement.
+- Persian journal, scoped authorization, browser persistence and validation tests.
 - Reference roast BT overlay, observed turning point, elapsed-time cursor and comparison coverage/RMSE.
 - Initial Persian Brew Studio with water/beverage ratios, TDS, estimated extraction yield and browser tests.
 - Persist immutable roast profiles attached to real roast batches, using historical input/output weights and scoped role checks.

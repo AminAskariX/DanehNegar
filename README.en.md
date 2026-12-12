@@ -98,4 +98,4 @@ See [Roast Studio](docs/ROAST-STUDIO.md) for the initial Vue/Inertia page, CSV a
 
 ## Coffee tools
 - [Roast Studio](docs/ROAST-STUDIO.md): elapsed-time reference comparison, observed turning point and cursor.
-- [Brew Studio](docs/BREW-STUDIO.md): water and beverage ratios, measured TDS and estimated extraction yield. Local calculator only at this stage.
+- [Brew Studio](docs/BREW-STUDIO.md): water and beverage ratios, measured TDS and estimated extraction yield. Local analysis plus persistent measurements attached to committed inventory consumption, including historical coffee cost.

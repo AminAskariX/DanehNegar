@@ -53,3 +53,14 @@ An owner membership cannot be changed here. Staff must already belong to the org
 
 ## Operation status
 GET /api/v1/workspaces/{organization}/{branch}/operations/{operation} returns a committed operation's id, action, UTC timestamp and stored result, restricted to its original actor with current read access. 404 means no matching committed record was visible in the read snapshot; it does not prove that an in-flight write failed. Use the same operation ID and identical payload for a retry, never generate a new ID merely because the response was lost. Browser restart recovery is not yet implemented.
+
+## Brew sessions
+The session attaches to an existing committed brew operation. No new inventory movement is created. All endpoints are scoped to active membership and branch; a barista may attach measurements only to their own operation, while an authorized owner/manager can attach measurements to other operations in that branch.
+
+| Method | Path |
+| --- | --- |
+| GET | /api/v1/workspaces/{organization}/{branch}/brew-sessions?page=1 |
+| GET | /api/v1/workspaces/{organization}/{branch}/brew-sessions/{operation} |
+| POST | /api/v1/workspaces/{organization}/{branch}/brew-sessions/{operation} |
+
+POST accepts exactly method (espresso/filter/immersion), water_mg (nullable), beverage_mg, tds_bp (nullable, hundredths of percent), seconds (nullable), temperature_centi (nullable), notes. All numeric storage units are integers. No client-supplied dose or cost is accepted. Returns historical operation and session with calculated metrics; null session indicates not yet measured. CSRF required. Identical replay returns saved result; changed content returns 409. 404 for non-brew operations, 403 for denied scope, 422 for invalid measurements. Coffee cost is the recorded stock-consumption cost, not a fully burdened per-cup cost.
