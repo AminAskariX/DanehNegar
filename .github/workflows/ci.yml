@@ -44,6 +44,7 @@ jobs:
       - run: php server/tests/roast_profile.php
       - run: php server/tests/brew_session.php
       - run: php server/tests/sensory.php
+      - run: php server/tests/water_profile.php
   laravel-foundation:
     runs-on: ubuntu-24.04
     defaults:
