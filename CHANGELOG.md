@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — server foundation
+- Atomic multi-product cafe orders with grouped stock consumption, exact line cost allocation, canonical replay and Persian cart UI.
 - Cafe Manager: fixed scoped beverage menu, atomic coffee consumption and single-item sales receipts, exact integer cost and estimated non-coffee expenses, Passport sale distinction.
 - Coffee Passport: bounded, scoped inventory-derived ancestry, actual parent consumption edges, declared receipt provenance, original/current stock value and direct roast/sensory status.
 - Water Lab: scoped immutable concentration profiles, calcium/magnesium hardness, measured or bicarbonate-estimated alkalinity and volume-weighted source blending.

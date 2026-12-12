@@ -82,6 +82,11 @@ with sync_playwright() as p:
     assert page.request.post(endpoint+'/orders',data=bad,headers=headers).status==409
     assert page.request.get(base+'/lots').json()==before
     assert page.request.get(base+'/operations/cart-too-many',headers=headers).status==404
+    # First lot would succeed; second lot lacks stock. Both changes must roll back.
+    late={'order_id':'cart-late-failure','items':[{'menu_id':menu['id'],'cups':1},{'menu_id':'cart-separate','cups':11}]}
+    assert page.request.post(endpoint+'/orders',data=late,headers=headers).status==409
+    assert page.request.get(base+'/lots').json()==before
+    assert page.request.get(base+'/operations/cart-late-failure',headers=headers).status==404
     assert page.request.post(endpoint+'/orders',data={'order_id':'duplicate','items':[{'menu_id':menu['id'],'cups':1}]*2},headers=headers).status==422
     page.get_by_role('button',name='به‌روزرسانی منو و موجودی').click()
     for mid in (menu['id'],'cart-shared','cart-separate'):
@@ -106,6 +111,20 @@ with sync_playwright() as p:
     assert page.request.get(base+'/brew-sessions/'+o['id'],headers=headers).status==404
     movements=page.request.get(base+'/passports/cafe-coffee',headers=headers).json()['recent_consumption']
     assert len([m for m in movements if m['id']==o['id'] and m['quantity_mg']==30000 and m['action']=='cafe_sale'])==1
+    # Three milligrams worth one rial: two one-milligram drinks must allocate one rial in total.
+    tiny={'operation_id':'tiny-coffee','action':'receive','payload':{'name':'Rounding test','kind':'roasted','quantity_mg':3,'value_rial':1}}
+    assert page.request.post(base+'/operations',data=tiny,headers=headers).status==200
+    for mid in ('tiny-a','tiny-b'):
+        assert page.request.post(endpoint+'/menu',data={'menu_id':mid,'name':mid,'lot_id':'tiny-coffee','dose_mg':1,'price_rial':10,'extra_rial':0},headers=headers).status==200
+    round_order={'order_id':'tiny-order','items':[{'menu_id':'tiny-b','cups':1},{'menu_id':'tiny-a','cups':1}]}
+    rr=page.request.post(endpoint+'/orders',data=round_order,headers=headers)
+    assert rr.status==200
+    r=rr.json()['order']
+    assert r['coffee_cost_rial']==1
+    assert [l['menu_id'] for l in r['lines']]==['tiny-a','tiny-b']
+    assert [l['coffee_cost_rial'] for l in r['lines']]==[0,1]
+    tiny_stock=next(l for l in page.request.get(base+'/lots').json()['lots'] if l['id']=='tiny-coffee')
+    assert tiny_stock['quantity_mg']==1 and tiny_stock['value_rial']==0
     page.reload()
     page.get_by_label('فضای کار').select_option(label='b / main')
     expect(page.get_by_role('heading',name='سفارش‌های چندمحصولی اخیر')).to_be_visible()
