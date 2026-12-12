@@ -4,7 +4,7 @@ import {Head} from '@inertiajs/vue3';
 import {parseSamples,number,analyze,type Sample} from '../domain/roast.ts';
 defineProps<{workspaceUrl:string}>();
 const input=ref(''),green=ref(''),roasted=ref(''),yellow=ref(''),crack=ref(''),drop=ref('');
-const example='seconds,bt,et\n0,190,210\n30,115,185\n60,105,182\n120,125,190\n180,148,200\n240,165,208\n300,180,215\n360,193,220\n420,204,224\n480,212,226\n540,218,228';
+const example='seconds,bt,et\n0,190,210\n30,115,185\n60,105,182\n90,115,186\n120,125,190\n150,137,195\n180,148,200\n210,157,204\n240,165,208\n270,173,212\n300,180,215\n330,187,218\n360,193,220\n390,199,222\n420,204,224\n450,208,225\n480,212,226\n510,215,227\n540,218,228';
 function demo(){input.value=example;green.value='1000';roasted.value='840';yellow.value='240';crack.value='420';drop.value='540';}
 const result=computed(()=>{if(!input.value.trim())return {error:'',data:null,rows:[] as Sample[]};try{const rows=parseSamples(input.value),opt=(v:string)=>v.trim()?number(v):null;const data=analyze(rows,{yellow:opt(yellow.value),firstCrack:opt(crack.value),drop:number(drop.value)},number(green.value),number(roasted.value));return {error:'',data,rows:rows.filter(r=>r.seconds<=data.duration)}}catch(e){return {error:e instanceof Error?e.message:'داده نامعتبر',data:null,rows:[] as Sample[]}}});
 const nf=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:2});const fmt=(n:number|null)=>n===null?'—':nf.format(n);

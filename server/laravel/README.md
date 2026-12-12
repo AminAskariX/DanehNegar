@@ -33,3 +33,6 @@ Open the management link in the authenticated workspace as an organization-wide 
 php artisan dn:staff ORGANIZATION_ID BRANCH_ID staff@example.com "Staff name" barista
 ```
 The command prompts privately for the password and refuses existing accounts. This is a local provisioning tool, not an invitation flow. Changes are recorded in the workspace audit table. Do not share production passwords or use the CI fixtures. Operation status can be queried through the authenticated API with its original operation ID; this does not restore a pending request after browser reload.
+
+## Roast Studio
+The authenticated `/studio/roast` page introduces Vue 3, Inertia 3, TypeScript and Vite. Run `npm install`, `npm run typecheck`, `npm test` and `npm run build` in this directory before opening it. The previous workspace remains available. Analysis is page-local and does not change stock; see [Roast Studio](../../docs/ROAST-STUDIO.md).

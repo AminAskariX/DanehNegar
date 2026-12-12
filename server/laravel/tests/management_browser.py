@@ -27,7 +27,8 @@ with sync_playwright() as p:
     staff.locator('[name=branch_id]').select_option(label='شعبه مرورگر')
     staff.locator('[name=role]').select_option('roaster')
     staff.locator('[name=active]').select_option('1')
-    staff.get_by_role('button').click()
+    with page.expect_navigation(wait_until='domcontentloaded'):
+        staff.get_by_role('button').click()
     expect(page.locator('form[data-action$="/members/viewer"] [name=role]')).to_have_value('roaster')
     expect(page.locator('form[data-action$="/members/viewer"] [name=active]')).to_have_value('1')
     page.set_viewport_size({'width':390,'height':844})

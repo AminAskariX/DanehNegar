@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — server foundation
+- First Vue 3 / Inertia 3 / TypeScript roast analysis page with CSV validation, BT/ET/RoR charts, weight loss and development ratio.
+- Browser tests for the new studio and refined selectors/navigation synchronization.
 - Organization naming, branch creation, owner-only staff role and branch management, immediate deactivation and workspace audit history.
 - Persian management page, named workspace labels, trusted local staff provisioning and scoped committed-operation lookup.
 - Independent named authentication rate limits and credential throttling checks.
