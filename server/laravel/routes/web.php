@@ -6,6 +6,7 @@ use App\Http\Controllers\WorkspaceAdminController;
 use App\Http\Controllers\RoastProfileController;
 use App\Http\Controllers\BrewSessionController;
 use App\Http\Controllers\BrewRecipeController;
+use App\Http\Controllers\SensoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', static fn()=>view('welcome'))->name('home');
@@ -15,6 +16,7 @@ Route::post('/login',[SessionController::class,'login'])->middleware(['guest','t
 Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
     Route::get('/studio/roast',static fn()=>\Inertia\Inertia::render('RoastStudio',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token()]))->name('studio.roast');
     Route::get('/studio/brew',static fn()=>\Inertia\Inertia::render('BrewStudio',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token(),'actorId'=>(string)auth()->id()]))->name('studio.brew');
+    Route::get('/lab/sensory',static fn()=>\Inertia\Inertia::render('SensoryLab',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token()]))->name('lab.sensory');
     Route::post('/logout',[SessionController::class,'logout'])->name('logout');
     Route::get('/workspace',static fn()=>response()->view('workspace')->header('Cache-Control','no-store'))->name('workspace');
     Route::get('/api/v1/workspaces',[InventoryController::class,'workspaces']);
@@ -26,6 +28,8 @@ Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
         Route::post('/members/{member}',[WorkspaceAdminController::class,'member'])->where('member','[A-Za-z0-9_-]{1,128}');
     });
     Route::prefix('/api/v1/workspaces/{organization}/{branch}')->where(['organization'=>'[A-Za-z0-9_-]{1,128}','branch'=>'[A-Za-z0-9_-]{1,128}'])->group(function(){
+        Route::get('/sensory-assessments',[SensoryController::class,'index']);
+        Route::post('/sensory-assessments/{batch}',[SensoryController::class,'create'])->where('batch','[A-Za-z0-9_-]{1,128}');
         Route::get('/roast-batches',[RoastProfileController::class,'index']);
         Route::get('/roast-batches/{batch}/profile',[RoastProfileController::class,'show'])->where('batch','[A-Za-z0-9_-]{1,128}');
         Route::post('/roast-batches/{batch}/profile',[RoastProfileController::class,'save'])->where('batch','[A-Za-z0-9_-]{1,128}');

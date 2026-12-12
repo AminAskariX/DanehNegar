@@ -43,6 +43,7 @@ jobs:
       - run: php server/tests/concurrent.php
       - run: php server/tests/roast_profile.php
       - run: php server/tests/brew_session.php
+      - run: php server/tests/sensory.php
   laravel-foundation:
     runs-on: ubuntu-24.04
     defaults:
