@@ -69,7 +69,7 @@ Node 22+ and 64-bit PHP 8.4+ with PDO SQLite are the target runtimes. For browse
 | 0.5 | Device adapters and offline synchronization | Planned |
 | 1.0 | Production hardening and deployment | Planned |
 
-The working browser prototype remains independent. An initial [Laravel 13 application](server/laravel/README.md) and SQLite migration now exist; Session-based authentication and an initial workspace/inventory HTTP API have been added to the separate server. An interim Blade/ES module workspace connects to the API for five stock operations. Vue/Inertia and full team management are still planned. Hardware connections, official quality protocols, full accounting and multi-user hosting are not current features.
+The working browser prototype remains independent. An initial [Laravel 13 application](server/laravel/README.md) and SQLite migration now exist; Session-based authentication and an initial workspace/inventory HTTP API have been added to the separate server. An interim Blade/ES module workspace connects to the API for five stock operations. An initial Vue/Inertia roast analysis page and owner-only organization management have been added; full UI migration and staff invitations remain planned. Hardware connections, official quality protocols, full accounting and multi-user hosting are not current features.
 
 ## Feedback and attribution
 
@@ -92,3 +92,6 @@ Designed and developed by **[Amin Askari | AminAskariX.ir](https://AminAskariX.i
 <p dir="rtl">ریشه‌های ایرانی، آینده دیجیتال.</p>
 
 </div>
+
+## Roast Studio
+See [Roast Studio](docs/ROAST-STUDIO.md) for the initial Vue/Inertia page, local CSV analysis, temperature curves, rate of rise and development metrics. Check CI for build and browser verification.
