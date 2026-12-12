@@ -13,6 +13,7 @@ Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
     Route::post('/logout',[SessionController::class,'logout'])->name('logout');
     Route::get('/workspace',static fn()=>response()->view('workspace')->header('Cache-Control','no-store'))->name('workspace');
     Route::get('/api/v1/workspaces',[InventoryController::class,'workspaces']);
+    Route::get('/organizations/{organization}/manage',[WorkspaceAdminController::class,'page'])->where('organization','[A-Za-z0-9_-]{1,128}');
     Route::prefix('/api/v1/organizations/{organization}')->where(['organization'=>'[A-Za-z0-9_-]{1,128}'])->group(function(){
         Route::get('/management',[WorkspaceAdminController::class,'show']);
         Route::post('/name',[WorkspaceAdminController::class,'rename']);
@@ -22,5 +23,6 @@ Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
     Route::prefix('/api/v1/workspaces/{organization}/{branch}')->where(['organization'=>'[A-Za-z0-9_-]{1,128}','branch'=>'[A-Za-z0-9_-]{1,128}'])->group(function(){
         Route::get('/lots',[InventoryController::class,'lots']);
         Route::post('/operations',[InventoryController::class,'execute']);
+        Route::get('/operations/{operation}',[InventoryController::class,'status'])->where('operation','[A-Za-z0-9_-]{1,128}');
     });
 });

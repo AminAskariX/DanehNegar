@@ -82,6 +82,21 @@ final class SqliteInventory
         return $row;
     }
 
+    /** Read only the caller's committed operation; a missing record is not proof an in-flight write failed. */
+    public function operationStatus(string $user,string $org,string $branch,string $op):array
+    {
+        foreach([$user,$org,$branch,$op] as $v)self::id($v);
+        $this->db->exec('BEGIN');
+        try {
+            $this->authorize($user,$org,$branch,'read');
+            $row=$this->query('SELECT action,recorded_at,result_json FROM operations WHERE organization_id=? AND branch_id=? AND id=? AND actor_id=?',[$org,$branch,$op,$user])->fetch(PDO::FETCH_ASSOC);
+            if(!$row)throw new RuntimeException('Operation not found');
+            $result=['id'=>$op,'action'=>$row['action'],'recorded_at'=>$row['recorded_at'],'result'=>json_decode($row['result_json'],true,512,JSON_THROW_ON_ERROR)];
+            $this->db->exec('COMMIT');
+            return $result;
+        }catch(Throwable $e){$this->db->exec('ROLLBACK');throw $e;}
+    }
+
     public function listLots(string $user,string $org,string $branch): array
     {
         foreach ([$user,$org,$branch] as $v) self::id($v);

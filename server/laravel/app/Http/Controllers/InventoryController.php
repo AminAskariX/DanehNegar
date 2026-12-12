@@ -29,12 +29,12 @@ final class InventoryController
         } catch (RuntimeException $e) {
             $status=match($e->getMessage()){
                 'Forbidden'=>403,
-                'Lot not found in workspace'=>404,
+                'Lot not found in workspace','Operation not found'=>404,
                 'Insufficient or incompatible stock','Operation id conflict'=>409,
                 default=>500
             };
             if($status===500)report($e);
-            $message=match($status){403=>'دسترسی مجاز نیست.',404=>'محموله در این فضای کار یافت نشد.',409=>'موجودی یا شناسه عملیات با وضعیت فعلی سازگار نیست.',default=>'خطای داخلی ثبت داده.'};
+            $message=match($status){403=>'دسترسی مجاز نیست.',404=>'رکورد در این فضای کار یافت نشد.',409=>'موجودی یا شناسه عملیات با وضعیت فعلی سازگار نیست.',default=>'خطای داخلی ثبت داده.'};
             return response()->json(['message'=>$message],$status)->header('Cache-Control','no-store');
         }
     }
@@ -50,6 +50,10 @@ final class InventoryController
 
     public function lots(Request $request,string $organization,string $branch) {
         return $this->response(fn()=>['lots'=>$this->store()->listLots((string)$request->user()->getAuthIdentifier(),$organization,$branch)]);
+    }
+
+    public function status(Request $request,string $organization,string $branch,string $operation) {
+        return $this->response(fn()=>['operation'=>$this->store()->operationStatus((string)$request->user()->getAuthIdentifier(),$organization,$branch,$operation)]);
     }
 
     public function execute(Request $request,string $organization,string $branch) {

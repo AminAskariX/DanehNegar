@@ -8,6 +8,10 @@ final class WorkspaceAdminController
 {
     private function actor(Request $r):string{return (string)$r->user()->getAuthIdentifier();}
     private function json(array $data){return response()->json($data)->header('Cache-Control','no-store');}
+    public function page(Request $r,string $organization,WorkspaceManager $manager){
+        $data=$manager->overview($this->actor($r),$organization);
+        return response()->view('management',['data'=>$data])->header('Cache-Control','no-store');
+    }
     public function show(Request $r,string $organization,WorkspaceManager $manager){
         return $this->json($manager->overview($this->actor($r),$organization));
     }

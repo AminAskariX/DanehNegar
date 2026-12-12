@@ -1,0 +1,6 @@
+const root=document.querySelector('#dn-management'),status=document.querySelector('#management-status');
+const fmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',dateStyle:'medium',timeStyle:'short'});
+for(const el of root.querySelectorAll('time[data-utc]')){const date=new Date(el.dataset.utc);if(!Number.isNaN(date.getTime()))el.textContent=fmt.format(date)}
+let busy=false;
+root.addEventListener('submit',async e=>{const form=e.target;if(!form.dataset.action)return;e.preventDefault();if(busy)return;busy=true;const buttons=[...root.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);status.textContent='در حال ثبت…';
+try{const data=Object.fromEntries(new FormData(form));if('active'in data)data.active=data.active==='1';const r=await fetch(form.dataset.action,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':root.dataset.csrf},body:JSON.stringify(data)});if(!r.ok){const err=await r.json().catch(()=>({}));throw Error(r.status===419?'نشست منقضی شده است.':err.message||'ثبت ناموفق بود.')}status.textContent='ثبت شد.';location.reload()}catch(err){status.textContent=err.message+' اگر ارتباط قطع شده است، پیش از تکرار صفحه را تازه کنید.';busy=false;buttons.forEach(b=>b.disabled=false)}});

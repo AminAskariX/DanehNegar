@@ -43,3 +43,11 @@ audit=call(admin,mg+"/management",200)["audit"]
 assert len(audit)==4
 assert {x["action"] for x in audit}=={"organization.rename","branch.create","member.update"}
 print("PASS owner management, audit, branch reassignment and immediate revocation")
+
+# Status reads are scoped to actor, organization and branch.
+assert call(admin,path+"/operations/r1",200)["operation"]["id"]=="r1"
+call(admin,path+"/operations/unknown",404)
+call(o,path+"/operations/r1",403)
+call(admin,"/api/v1/workspaces/a/west/operations/r1",404)
+call(v,path+"/operations/r1",403)
+print("PASS operation status lookup and scope")

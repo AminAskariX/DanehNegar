@@ -1,0 +1,19 @@
+<!doctype html><html lang="fa-IR" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>مدیریت سازمان | دانه‌نگار</title><link rel="stylesheet" href="{{ asset('assets/workspace.css') }}"></head><body>
+<main id="dn-management" data-csrf="{{ csrf_token() }}">
+<header><a href="{{ route('workspace') }}">بازگشت به فضای کار</a><span>مدیریت سازمان</span></header>
+<h1>{{ $data['organization']->name ?: $data['organization']->id }}</h1><p id="management-status" role="status" aria-live="polite"></p>
+<section class="panel"><h2>مشخصات سازمان</h2><form class="operation-form" data-action="{{ url('/api/v1/organizations/'.$data['organization']->id.'/name') }}"><label>نام سازمان<input name="name" required maxlength="200" value="{{ $data['organization']->name }}"></label><button class="primary">ذخیره نام</button></form></section>
+<section class="panel"><h2>شعب</h2><div class="table-scroll"><table><thead><tr><th>نام شعبه</th><th>شناسه</th></tr></thead><tbody>@foreach($data['branches'] as $branch)<tr><td>{{ $branch->name ?: $branch->id }}</td><td dir="ltr">{{ $branch->id }}</td></tr>@endforeach</tbody></table></div><form class="operation-form" data-action="{{ url('/api/v1/organizations/'.$data['organization']->id.'/branches') }}"><label>نام شعبه جدید<input name="name" required maxlength="200"></label><button class="primary">ایجاد شعبه</button></form></section>
+<section class="panel"><h2>کارکنان و دسترسی</h2><p class="muted">ساخت حساب جدید فعلاً از طریق فرمان مدیریتی dn:staff انجام می‌شود. حساب مالک قابل ویرایش نیست.</p>
+@foreach($data['members'] as $member)
+<article class="panel"><h3>{{ $member->name }}</h3><p dir="ltr">{{ $member->email }}</p>
+@if($member->role==='owner')<p>مالک سازمان · حفاظت‌شده</p>
+@else
+<form class="operation-form" data-action="{{ url('/api/v1/organizations/'.$data['organization']->id.'/members/'.$member->user_id) }}">
+<label>شعبه<select name="branch_id">@foreach($data['branches'] as $branch)<option value="{{ $branch->id }}" @selected($member->branch_id===$branch->id)>{{ $branch->name ?: $branch->id }}</option>@endforeach</select></label>
+<label>نقش<select name="role">@foreach(['manager'=>'مدیر','roaster'=>'رستر','barista'=>'باریستا','viewer'=>'ناظر'] as $key=>$title)<option value="{{ $key }}" @selected($member->role===$key)>{{ $title }}</option>@endforeach</select></label>
+<label>وضعیت<select name="active"><option value="1" @selected((bool)$member->active)>فعال</option><option value="0" @selected(!(bool)$member->active)>غیرفعال</option></select></label>
+<button class="primary">ذخیره دسترسی</button></form>
+@endif</article>@endforeach</section>
+<section class="panel"><h2>آخرین رویدادهای حسابرسی</h2><div class="table-scroll"><table><thead><tr><th>عملیات</th><th>اپراتور</th><th>زمان (شمسی تهران)</th></tr></thead><tbody>@foreach($data['audit'] as $event)<tr><td>{{ ['organization.rename'=>'تغییر نام سازمان','branch.create'=>'ایجاد شعبه','member.update'=>'تغییر عضویت','member.provision'=>'ایجاد حساب کارکنان'][$event->action] ?? $event->action }}</td><td>{{ $event->actor_id }}</td><td><time data-utc="{{ \Illuminate\Support\Carbon::parse($event->created_at,'UTC')->toIso8601String() }}">{{ $event->created_at }} UTC</time></td></tr>@endforeach</tbody></table></div></section>
+<footer>طراحی و برنامه‌نویسی: م. امین عسکری | <a href="https://AminAskariX.ir">AminAskariX.ir</a><br><span dir="ltr">PERSIAN ROOTS. DIGITAL FUTURE.</span><br>ریشه‌های ایرانی، آینده دیجیتال.</footer></main><script type="module" src="{{ asset('assets/management.mjs') }}"></script></body></html>
