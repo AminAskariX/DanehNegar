@@ -129,5 +129,42 @@ with sync_playwright() as p:
     page.get_by_label('فضای کار').select_option(label='b / main')
     expect(page.get_by_role('heading',name='سفارش‌های چندمحصولی اخیر')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # Ingredient recipe and weighted-average purchase cost.
+    assert page.request.post(endpoint+'/ingredients',data={'ingredient_id':'milk','name':'شیر','unit':'ml'},headers=headers).status==200
+    for rid,q,c in [('milk-r1',1000000,400000),('milk-r2',1000000,600000)]:
+        rec={'receipt_id':rid,'ingredient_id':'milk','quantity':q,'value_rial':c}
+        assert page.request.post(endpoint+'/ingredients/receipts',data=rec,headers=headers).status==200
+        assert page.request.post(endpoint+'/ingredients/receipts',data=rec,headers=headers).status==200
+    assert page.request.post(endpoint+'/ingredients/receipts',data={**rec,'value_rial':1},headers=headers).status==409
+    milk=next(i for i in page.request.get(endpoint+'/ingredients').json()['ingredients'] if i['id']=='milk')
+    assert milk['quantity']==2000000 and milk['value_rial']==1000000
+    latte={'menu_id':'latte','name':'لاته','lot_id':'cart-coffee','dose_mg':10000,'price_rial':1000000,'extra_rial':0,'ingredients':[{'ingredient_id':'milk','quantity':200000}]}
+    assert page.request.post(endpoint+'/menu',data=latte,headers=headers).status==200
+    assert page.request.post(endpoint+'/menu',data=latte,headers=headers).status==200
+    assert page.request.post(endpoint+'/menu',data={**latte,'ingredients':[]},headers=headers).status==409
+    assert page.request.post(endpoint+'/sales',data={'sale_id':'bypass','menu_id':'latte','cups':1},headers=headers).status==409
+    page.get_by_role('button',name='به‌روزرسانی منو و موجودی').click()
+    page.get_by_label('نوشیدنی',exact=True).select_option(value='latte')
+    page.get_by_label('تعداد فنجان').fill('۲')
+    page.get_by_role('button',name='افزودن به سبد').click()
+    expect(page.get_by_test_id('cart-ingredient-cost')).to_have_text('۲۰٬۰۰۰ تومان')
+    page.get_by_role('button',name='ثبت یکپارچه سفارش').click()
+    expect(page.get_by_test_id('order-ingredient-cost')).to_have_text('هزینه مواد اولیه: ۲۰٬۰۰۰ تومان')
+    order=next(x for x in page.request.get(endpoint).json()['recent_orders'] if x.get('ingredient_cost_rial')==200000)
+    assert order['lines'][0]['ingredients'][0]['quantity']==400000
+    assert order['estimated_total_cost_rial']==600000
+    stock=page.request.get(endpoint+'/ingredients').json()
+    assert next(i for i in stock['ingredients'] if i['id']=='milk')['quantity']==1600000
+    assert next(i for i in stock['ingredients'] if i['id']=='milk')['value_rial']==800000
+    assert page.request.post(endpoint+'/orders',data={'order_id':order['id'],'items':[{'menu_id':'latte','cups':2}]},headers=headers).json()['order']==order
+    assert page.request.get(endpoint+'/ingredients').json()==stock
+    before=page.request.get(base+'/lots').json()
+    # Valid coffee dose, insufficient milk. Both journals must remain unchanged.
+    big={**latte,'menu_id':'big-latte','dose_mg':1000,'ingredients':[{'ingredient_id':'milk','quantity':2000000}]}
+    assert page.request.post(endpoint+'/menu',data=big,headers=headers).status==200
+    assert page.request.post(endpoint+'/orders',data={'order_id':'no-milk','items':[{'menu_id':'big-latte','cups':1}]},headers=headers).status==409
+    assert page.request.get(base+'/lots').json()==before
+    assert page.request.get(endpoint+'/ingredients').json()==stock
+    assert v.request.post(endpoint+'/ingredients',data={'ingredient_id':'forbidden','name':'x','unit':'g'},headers=vh).status==403
     browser.close()
 print('PASS cafe browser: menu, atomic sale, receipt, replay, stock, overflow rollback and isolation')
