@@ -51,3 +51,6 @@ call(o,path+"/operations/r1",403)
 call(admin,"/api/v1/workspaces/a/west/operations/r1",404)
 call(v,path+"/operations/r1",403)
 print("PASS operation status lookup and scope")
+
+call(o,path+'/roast-batches',403)
+call(v,path+'/roast-batches',403)

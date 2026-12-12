@@ -36,3 +36,5 @@ The command prompts privately for the password and refuses existing accounts. Th
 
 ## Roast Studio
 The authenticated `/studio/roast` page introduces Vue 3, Inertia 3, TypeScript and Vite. Run `npm install`, `npm run typecheck`, `npm test` and `npm run build` in this directory before opening it. The previous workspace remains available. Analysis is page-local and does not change stock; see [Roast Studio](../../docs/ROAST-STUDIO.md).
+
+Roast Studio also supports attaching an immutable temperature profile to an existing roast batch. Historical input/output weights are derived from stock movements. Profile storage does not post stock movements.

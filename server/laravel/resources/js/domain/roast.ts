@@ -39,6 +39,7 @@ export function analyze(samples:Sample[],m:Milestones,green:number,roasted:numbe
   if(!Number.isInteger(m.drop)||m.drop<=0||m.drop>max)throw new Error('زمان تخلیه معتبر نیست.');
   if([m.yellow,m.firstCrack].some(v=>v!==null&&(!Number.isInteger(v)||v<=0||v>=m.drop))||(m.yellow!==null&&m.firstCrack!==null&&m.yellow>=m.firstCrack))throw new Error('ترتیب نقاط عطف نامعتبر است.');
   const used=samples.filter(s=>s.seconds<=m.drop);
+  if(used.length<2)throw new Error('نمونه کافی پیش از تخلیه وجود ندارد.');
   const dev=m.firstCrack===null?null:m.drop-m.firstCrack;
   return {lossPercent:(green-roasted)/green*100,duration:m.drop,developmentSeconds:dev,dtr:dev===null?null:dev/m.drop*100,
     dryingSeconds:m.yellow,maillardSeconds:m.yellow===null||m.firstCrack===null?null:m.firstCrack-m.yellow,
