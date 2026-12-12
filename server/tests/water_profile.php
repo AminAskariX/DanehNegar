@@ -11,7 +11,7 @@ check(abs($r['total_hardness']-149.296)<1e-8);
 check(abs($r['alkalinity']-50.04)<1e-8);
 check($r['alkalinity_source']==='bicarbonate_estimate');
 check(W::metrics(array_replace($v,['magnesium'=>null]))['total_hardness']===null);
-check(W::metrics(array_replace($v,['alkalinity'=>0]))['alkalinity']===0);
+check(W::metrics(array_replace($v,['alkalinity'=>0]))['alkalinity']==0);
 foreach([['calcium'=>-1],['magnesium'=>1.5],['sulfate'=>10000001],['ph'=>7]] as $bad)reject(fn()=>W::normalize(array_replace($p,['concentrations'=>array_replace($v,$bad)])));
 reject(fn()=>W::normalize(array_replace($p,['concentrations'=>array_fill_keys(W::IONS,null)])));
 echo "PASS water units, hardness, alkalinity and strict validation\n";

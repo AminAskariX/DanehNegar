@@ -92,3 +92,4 @@ jobs:
           python3 tests/roast_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/brew_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/sensory_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/water_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
