@@ -46,6 +46,7 @@ jobs:
       - run: php server/tests/sensory.php
       - run: php server/tests/water_profile.php
       - run: php server/tests/coffee_origin.php
+      - run: php server/tests/cafe_math.php
   laravel-foundation:
     runs-on: ubuntu-24.04
     defaults:

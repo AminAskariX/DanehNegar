@@ -152,6 +152,36 @@ final class SqliteInventory
         }
     }
 
+    /** Single-menu sale; stock, journal and receipt commit together. Cafe tables are Laravel migrations. */
+    public function cafeSale(string $user,string $org,string $branch,string $id,string $menuId,int $cups):array
+    {
+        foreach([$user,$org,$branch,$id,$menuId] as $v)self::id($v);
+        CafeMath::multiply(1,$cups);
+        $this->db->exec('BEGIN IMMEDIATE');
+        try{
+            $this->authorize($user,$org,$branch,'brew');
+            $old=$this->query('SELECT actor_id,menu_id,cups,result_json FROM cafe_sales WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$id])->fetch(PDO::FETCH_ASSOC);
+            if($old){
+                if($old['actor_id']!==$user||$old['menu_id']!==$menuId||(int)$old['cups']!==$cups)throw new RuntimeException('Operation id conflict');
+                $r=json_decode($old['result_json'],true,512,JSON_THROW_ON_ERROR);
+                $this->db->exec('COMMIT');return $r;
+            }
+            if($this->query('SELECT 1 FROM operations WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$id])->fetchColumn())throw new RuntimeException('Operation id conflict');
+            $menu=$this->query('SELECT * FROM cafe_menu WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$menuId])->fetch(PDO::FETCH_ASSOC);
+            if(!$menu)throw new RuntimeException('Menu not found');
+            $qty=CafeMath::multiply((int)$menu['dose_mg'],$cups);
+            $at=gmdate('Y-m-d\TH:i:s\Z');
+            $hash=hash('sha256',json_encode(['cafe_sale',$menuId,$cups],JSON_THROW_ON_ERROR));
+            $this->query('INSERT INTO operations VALUES (?,?,?,?,?,?,?,?)',[$org,$branch,$id,$user,'brew',$hash,$at,'{}']);
+            $coffee=$this->consume($org,$branch,$id,$menu['lot_id'],$qty,'roasted');
+            $r=['id'=>$id,'menu_id'=>$menuId,'name'=>$menu['name'],'lot'=>$menu['lot_id'],'cups'=>$cups,'quantity_mg'=>$qty,'recorded_at'=>$at]+CafeMath::totals((int)$menu['price_rial'],(int)$menu['extra_rial'],$coffee,$cups);
+            $json=json_encode($r,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
+            $this->query('UPDATE operations SET result_json=? WHERE organization_id=? AND branch_id=? AND id=?',[$json,$org,$branch,$id]);
+            $this->query('INSERT INTO cafe_sales VALUES (?,?,?,?,?,?,?,?)',[$org,$branch,$id,$menuId,$user,$cups,$json,$at]);
+            $this->db->exec('COMMIT');return $r;
+        }catch(Throwable $e){$this->db->exec('ROLLBACK');throw $e;}
+    }
+
     private function normalize(string $action,array $p): array
     {
         $lot=static fn(mixed $v): string=>is_string($v)?self::id($v):throw new InvalidArgumentException('Invalid lot');

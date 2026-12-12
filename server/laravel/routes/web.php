@@ -9,6 +9,7 @@ use App\Http\Controllers\BrewRecipeController;
 use App\Http\Controllers\SensoryController;
 use App\Http\Controllers\WaterProfileController;
 use App\Http\Controllers\CoffeePassportController;
+use App\Http\Controllers\CafeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', static fn()=>view('welcome'))->name('home');
@@ -21,6 +22,7 @@ Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
     Route::get('/lab/sensory',static fn()=>\Inertia\Inertia::render('SensoryLab',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token()]))->name('lab.sensory');
     Route::get('/lab/water',static fn()=>\Inertia\Inertia::render('WaterLab',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token()]))->name('lab.water');
     Route::get('/passport',static fn()=>\Inertia\Inertia::render('CoffeePassport',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token()]))->name('passport');
+    Route::get('/cafe',static fn()=>\Inertia\Inertia::render('CafeManager',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token()]))->name('cafe');
     Route::post('/logout',[SessionController::class,'logout'])->name('logout');
     Route::get('/workspace',static fn()=>response()->view('workspace')->header('Cache-Control','no-store'))->name('workspace');
     Route::get('/api/v1/workspaces',[InventoryController::class,'workspaces']);
@@ -32,6 +34,9 @@ Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
         Route::post('/members/{member}',[WorkspaceAdminController::class,'member'])->where('member','[A-Za-z0-9_-]{1,128}');
     });
     Route::prefix('/api/v1/workspaces/{organization}/{branch}')->where(['organization'=>'[A-Za-z0-9_-]{1,128}','branch'=>'[A-Za-z0-9_-]{1,128}'])->group(function(){
+        Route::get('/cafe',[CafeController::class,'index']);
+        Route::post('/cafe/menu',[CafeController::class,'menu']);
+        Route::post('/cafe/sales',[CafeController::class,'sale']);
         Route::get('/passports',[CoffeePassportController::class,'index']);
         Route::get('/passports/{lot}',[CoffeePassportController::class,'show'])->where('lot','[A-Za-z0-9_-]{1,128}');
         Route::post('/passports/{lot}/origin',[CoffeePassportController::class,'declare'])->where('lot','[A-Za-z0-9_-]{1,128}');
