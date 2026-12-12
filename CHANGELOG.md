@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — server foundation
+- Water Lab: scoped immutable concentration profiles, calcium/magnesium hardness, measured or bicarbonate-estimated alkalinity and volume-weighted source blending.
+- Explicit accessible names for sensory intensity controls.
 - Sensory Lab: scoped immutable roast-batch assessments, internal six-axis intensity protocol, optional liking, descriptors, radar comparison, and browser coverage.
 - Same-branch brew recipe library derived from immutable measured sessions, title search, pagination and replay-safe creation.
 - Recipe target loading keeps reference TDS separate from new measurements; no stock movement.

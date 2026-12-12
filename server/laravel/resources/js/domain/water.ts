@@ -10,3 +10,12 @@ export function mix(a:Concentrations,b:Concentrations,percent:number):Concentrat
  if(!Number.isFinite(percent)||percent<0||percent>100)throw Error('نسبت ترکیب نامعتبر است.');
  return Object.fromEntries(ions.map(k=>[k,percent===100?a[k]:percent===0?b[k]:a[k]===null||b[k]===null?null:a[k]*percent/100+b[k]*(100-percent)/100])) as Concentrations;
 }
+
+export function mixAlkalinity(a:Concentrations,b:Concentrations,percent:number){
+ if(!Number.isFinite(percent)||percent<0||percent>100)throw Error('نسبت ترکیب نامعتبر است.');
+ const x=metrics(a),y=metrics(b);
+ if(percent===100)return {value:x.alkalinity,source:x.source};
+ if(percent===0)return {value:y.alkalinity,source:y.source};
+ if(x.alkalinity===null||y.alkalinity===null)return {value:null,source:null};
+ return {value:x.alkalinity*percent/100+y.alkalinity*(100-percent)/100,source:x.source==='measured'&&y.source==='measured'?'measured_inputs':'estimated_inputs'};
+}

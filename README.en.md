@@ -103,3 +103,5 @@ See [Roast Studio](docs/ROAST-STUDIO.md) for the initial Vue/Inertia page, CSV a
 [Recipe Library](docs/RECIPE-LIBRARY.md): immutable reusable targets derived from measured brew sessions, scoped search and loading without copying observed TDS as a new measurement.
 
 [Sensory Lab](docs/SENSORY-LAB.md): immutable scoped roast-batch assessments, internal descriptive intensity protocol, flavor descriptors and radar comparison. Not an official SCA score.
+
+[Water Lab](docs/WATER-LAB.md): calcium/magnesium hardness, measured or bicarbonate-estimated alkalinity, scoped water profiles and volumetric blending estimates.
