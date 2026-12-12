@@ -8,3 +8,5 @@
 .brew-results{margin-top:12px}.batch-picker select{max-width:100%}.panel textarea{margin-top:4px}
 
 .recipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:12px 0}.recipe-card{border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;overflow-wrap:anywhere}.recipe-card h3{margin:0}.recipe-instructions{white-space:pre-wrap}
+
+.sensory-form{border:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sensory-form .wide{grid-column:1/-1}.inline-check{display:flex;align-items:center;gap:8px}.inline-check input{width:auto}.radar-grid{stroke:var(--line);fill:none}.radar-a{fill:#408b7133;stroke:#408b71;stroke-width:2}.radar-b{fill:#8b78c522;stroke:#8b78c5;stroke-width:2;stroke-dasharray:4 3}fieldset:disabled{opacity:.6}
