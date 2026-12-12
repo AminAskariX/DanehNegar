@@ -65,8 +65,10 @@ final class CoffeePassport {
                 $j->on('m.organization_id','=','o.organization_id')->on('m.branch_id','=','o.branch_id')->on('m.operation_id','=','o.id');
              })->leftJoin('cafe_sales as cs',function($j){
                 $j->on('m.organization_id','=','cs.organization_id')->on('m.branch_id','=','cs.branch_id')->on('m.operation_id','=','cs.id');
+             })->leftJoin('cafe_orders as co',function($j){
+                $j->on('m.organization_id','=','co.organization_id')->on('m.branch_id','=','co.branch_id')->on('m.operation_id','=','co.id');
             })->where('m.organization_id',$org)->where('m.branch_id',$branch)->where('m.lot_id',$id)->where('m.direction','out')
-              ->orderByDesc('o.recorded_at')->orderByDesc('o.id')->limit(51)->select('o.id','o.recorded_at','m.quantity_mg','m.value_rial')->selectRaw("CASE WHEN cs.id IS NOT NULL THEN 'cafe_sale' ELSE o.action END as action")->get();
+              ->orderByDesc('o.recorded_at')->orderByDesc('o.id')->limit(51)->select('o.id','o.recorded_at','m.quantity_mg','m.value_rial')->selectRaw("CASE WHEN cs.id IS NOT NULL OR co.id IS NOT NULL THEN 'cafe_sale' ELSE o.action END as action")->get();
             $quality=$this->table('sensory_assessments',$org,$branch)->where('batch_id',$id)->orderByDesc('created_at')->orderByDesc('id')->limit(5)->get(['id','assessment_json','created_at'])->map(fn($r)=>['id'=>$r->id,'created_at'=>$r->created_at,'assessment'=>json_decode($r->assessment_json,true,512,JSON_THROW_ON_ERROR)]);
             $hasProfile=$this->table('roast_profiles',$org,$branch)->where('batch_id',$id)->exists();
             return ['root_id'=>$id,'nodes'=>$nodes,'edges'=>$edges,'recent_consumption'=>$moves->take(50)->values(),'consumption_has_more'=>$moves->count()>50,'has_roast_profile'=>$hasProfile,'recent_sensory'=>$quality];

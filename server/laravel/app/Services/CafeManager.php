@@ -21,7 +21,8 @@ final class CafeManager {
         return $this->scope($actor,$org,$branch,'read',false,function()use($org,$branch,$page){
             $rows=DB::table('cafe_menu as c')->join('lots as l',function($j){$j->on('c.organization_id','=','l.organization_id')->on('c.branch_id','=','l.branch_id')->on('c.lot_id','=','l.id');})->where('c.organization_id',$org)->where('c.branch_id',$branch)->orderBy('c.name')->orderBy('c.id')->offset(($page-1)*50)->limit(51)->get(['c.id','c.name','c.lot_id','c.dose_mg','c.price_rial','c.extra_rial','l.name as coffee_name','l.quantity_mg','l.value_rial']);
             $sales=$this->table('cafe_sales',$org,$branch)->orderByDesc('created_at')->orderByDesc('id')->limit(51)->get(['result_json']);
-            return ['menu'=>$rows->take(50)->values(),'page'=>$page,'has_more'=>$rows->count()>50,'recent_sales'=>$sales->take(50)->map(fn($r)=>json_decode($r->result_json,true,512,JSON_THROW_ON_ERROR))->values(),'sales_has_more'=>$sales->count()>50];
+            $orders=$this->table('cafe_orders',$org,$branch)->orderByDesc('created_at')->orderByDesc('id')->limit(51)->get(['result_json']);
+            return ['recent_orders'=>$orders->take(50)->map(fn($r)=>json_decode($r->result_json,true,512,JSON_THROW_ON_ERROR))->values(),'orders_has_more'=>$orders->count()>50,'menu'=>$rows->take(50)->values(),'page'=>$page,'has_more'=>$rows->count()>50,'recent_sales'=>$sales->take(50)->map(fn($r)=>json_decode($r->result_json,true,512,JSON_THROW_ON_ERROR))->values(),'sales_has_more'=>$sales->count()>50];
         });
     }
     public function create(string $actor,string $org,string $branch,string $id,array $p):array{

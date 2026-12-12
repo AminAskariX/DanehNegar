@@ -38,6 +38,12 @@ final class CafeController {
             return $service->create($this->actor($r),$organization,$branch,$this->id($p['menu_id']),['name'=>trim($p['name']),'lot_id'=>$this->id($p['lot_id']),'dose_mg'=>$p['dose_mg'],'price_rial'=>InventoryMath::checked($p['price_rial']),'extra_rial'=>InventoryMath::checked($p['extra_rial'])]);
         });
     }
+    public function order(Request $r,string $organization,string $branch){
+        return $this->response(function()use($r,$organization,$branch){
+            $p=$this->body($r);if(count($p)!==2||!is_array($p['items']??null))throw new InvalidArgumentException('Invalid cart');
+            return ['order'=>(new SqliteInventory(DB::connection()->getPdo()))->cafeOrder($this->actor($r),$organization,$branch,$this->id($p['order_id']??null),$p['items'])];
+        });
+    }
     public function sale(Request $r,string $organization,string $branch){
         return $this->response(function()use($r,$organization,$branch){
             $p=$this->body($r);if(count($p)!==3||!is_int($p['cups']??null))throw new InvalidArgumentException('Invalid sale');

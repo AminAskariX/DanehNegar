@@ -28,7 +28,7 @@ final class BrewSessions
             $j->on('m.organization_id','=','l.organization_id')->on('m.branch_id','=','l.branch_id')->on('m.lot_id','=','l.id');
         })->leftJoin('brew_sessions as s',function($j){
             $j->on('o.organization_id','=','s.organization_id')->on('o.branch_id','=','s.branch_id')->on('o.id','=','s.operation_id');
-        })->where('o.organization_id',$org)->where('o.branch_id',$branch)->where('o.action','brew')->whereNotExists(function($q){$q->selectRaw('1')->from('cafe_sales as cs')->whereColumn('cs.organization_id','o.organization_id')->whereColumn('cs.branch_id','o.branch_id')->whereColumn('cs.id','o.id');})
+        })->where('o.organization_id',$org)->where('o.branch_id',$branch)->where('o.action','brew')->whereNotExists(function($q){$q->selectRaw('1')->from('cafe_sales as cs')->whereColumn('cs.organization_id','o.organization_id')->whereColumn('cs.branch_id','o.branch_id')->whereColumn('cs.id','o.id');})->whereNotExists(function($q){$q->selectRaw('1')->from('cafe_orders as co')->whereColumn('co.organization_id','o.organization_id')->whereColumn('co.branch_id','o.branch_id')->whereColumn('co.id','o.id');})
           ->select('o.id','o.actor_id','o.recorded_at','l.name','l.id as lot_id','m.quantity_mg as dose_mg','m.value_rial as coffee_cost_rial','s.created_at as session_created_at');
     }
     private function operation(string $org,string $branch,string $id):object{

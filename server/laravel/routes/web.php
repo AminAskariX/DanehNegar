@@ -36,6 +36,7 @@ Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
     Route::prefix('/api/v1/workspaces/{organization}/{branch}')->where(['organization'=>'[A-Za-z0-9_-]{1,128}','branch'=>'[A-Za-z0-9_-]{1,128}'])->group(function(){
         Route::get('/cafe',[CafeController::class,'index']);
         Route::post('/cafe/menu',[CafeController::class,'menu']);
+        Route::post('/cafe/orders',[CafeController::class,'order']);
         Route::post('/cafe/sales',[CafeController::class,'sale']);
         Route::get('/passports',[CoffeePassportController::class,'index']);
         Route::get('/passports/{lot}',[CoffeePassportController::class,'show'])->where('lot','[A-Za-z0-9_-]{1,128}');
