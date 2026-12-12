@@ -3,6 +3,7 @@ declare(strict_types=1);
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\WorkspaceAdminController;
+use App\Http\Controllers\RoastProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', static fn()=>view('welcome'))->name('home');
@@ -10,7 +11,7 @@ Route::get('/login',static fn()=>view('login'))->name('login');
 Route::get('/session',[SessionController::class,'token'])->middleware('throttle:dn-session');
 Route::post('/login',[SessionController::class,'login'])->middleware(['guest','throttle:dn-login']);
 Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
-    Route::get('/studio/roast',static fn()=>\Inertia\Inertia::render('RoastStudio',['workspaceUrl'=>route('workspace')]))->name('studio.roast');
+    Route::get('/studio/roast',static fn()=>\Inertia\Inertia::render('RoastStudio',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token()]))->name('studio.roast');
     Route::post('/logout',[SessionController::class,'logout'])->name('logout');
     Route::get('/workspace',static fn()=>response()->view('workspace')->header('Cache-Control','no-store'))->name('workspace');
     Route::get('/api/v1/workspaces',[InventoryController::class,'workspaces']);
@@ -22,6 +23,9 @@ Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
         Route::post('/members/{member}',[WorkspaceAdminController::class,'member'])->where('member','[A-Za-z0-9_-]{1,128}');
     });
     Route::prefix('/api/v1/workspaces/{organization}/{branch}')->where(['organization'=>'[A-Za-z0-9_-]{1,128}','branch'=>'[A-Za-z0-9_-]{1,128}'])->group(function(){
+        Route::get('/roast-batches',[RoastProfileController::class,'index']);
+        Route::get('/roast-batches/{batch}/profile',[RoastProfileController::class,'show'])->where('batch','[A-Za-z0-9_-]{1,128}');
+        Route::post('/roast-batches/{batch}/profile',[RoastProfileController::class,'save'])->where('batch','[A-Za-z0-9_-]{1,128}');
         Route::get('/lots',[InventoryController::class,'lots']);
         Route::post('/operations',[InventoryController::class,'execute']);
         Route::get('/operations/{operation}',[InventoryController::class,'status'])->where('operation','[A-Za-z0-9_-]{1,128}');
