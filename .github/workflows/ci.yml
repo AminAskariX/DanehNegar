@@ -45,6 +45,7 @@ jobs:
       - run: php server/tests/brew_session.php
       - run: php server/tests/sensory.php
       - run: php server/tests/water_profile.php
+      - run: php server/tests/coffee_origin.php
   laravel-foundation:
     runs-on: ubuntu-24.04
     defaults:
@@ -93,3 +94,4 @@ jobs:
           python3 tests/brew_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/sensory_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/water_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/passport_browser.py || { cat /tmp/dn-laravel.log; exit 1; }

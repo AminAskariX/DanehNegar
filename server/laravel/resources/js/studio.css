@@ -12,3 +12,5 @@
 .sensory-form{border:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sensory-form .wide{grid-column:1/-1}.inline-check{display:flex;align-items:center;gap:8px}.inline-check input{width:auto}.radar-grid{stroke:var(--line);fill:none}.radar-a{fill:#408b7133;stroke:#408b71;stroke-width:2}.radar-b{fill:#8b78c522;stroke:#8b78c5;stroke-width:2;stroke-dasharray:4 3}fieldset:disabled{opacity:.6}
 
 .sensory-form{margin-top:12px}.studio code{overflow-wrap:anywhere}
+
+.passport-node{margin:10px 0}.passport-edge{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.passport-edge p{margin:4px 0}.origin-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin:12px 0}.origin-list dt{color:var(--muted)}.origin-list dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
