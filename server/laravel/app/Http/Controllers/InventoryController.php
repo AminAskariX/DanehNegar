@@ -42,9 +42,9 @@ final class InventoryController
     public function workspaces(Request $request) {
         $id=(string)$request->user()->getAuthIdentifier();
         $rows=DB::table('members as m')->join('branches as b','b.organization_id','=','m.organization_id')
-            ->where('m.user_id',$id)->where('m.active',1)
+            ->join('organizations as o','o.id','=','m.organization_id')->where('m.user_id',$id)->where('m.active',1)
             ->where(function($q){$q->whereColumn('m.branch_id','b.id')->orWhere(function($q){$q->where('m.role','owner')->whereNull('m.branch_id');});})
-            ->select('m.organization_id','b.id as branch_id','m.role')->orderBy('m.organization_id')->orderBy('b.id')->get();
+            ->select('m.organization_id','o.name as organization_name','b.id as branch_id','b.name as branch_name','m.role')->orderBy('m.organization_id')->orderBy('b.id')->get();
         return response()->json(['workspaces'=>$rows])->header('Cache-Control','no-store');
     }
 

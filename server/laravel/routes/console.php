@@ -27,3 +27,26 @@ Artisan::command('dn:provision {email} {name}',function(){
     });
     $this->info('Workspace provisioned: '.$org.' / main');return 0;
 })->purpose('Create a new owner and workspace interactively');
+
+
+Artisan::command('dn:staff {organization} {branch} {email} {name} {role}',function(){
+    $org=(string)$this->argument('organization');$branch=(string)$this->argument('branch');
+    $email=strtolower(trim((string)$this->argument('email')));$name=trim((string)$this->argument('name'));
+    $role=(string)$this->argument('role');
+    if(!in_array($role,['manager','roaster','barista','viewer'],true)||!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($email)>254||$name===''||mb_strlen($name)>200){
+        $this->error('Invalid staff details');return 1;
+    }
+    $password=$this->secret('Password (12–72 bytes)');$confirm=$this->secret('Confirm password');
+    if(!is_string($password)||strlen($password)<12||strlen($password)>72||$password!==$confirm){
+        $this->error('Invalid password or confirmation');return 1;
+    }
+    if(User::where('email',$email)->exists()){$this->error('Account exists; no changes made');return 1;}
+    if(!DB::table('branches')->where('organization_id',$org)->where('id',$branch)->exists()){$this->error('Branch not found');return 1;}
+    $id=(string)Str::uuid();
+    DB::transaction(function()use($id,$org,$branch,$email,$name,$role,$password){
+        User::create(['id'=>$id,'email'=>$email,'name'=>$name,'password'=>Hash::make($password)]);
+        DB::table('members')->insert(['organization_id'=>$org,'user_id'=>$id,'branch_id'=>$branch,'role'=>$role,'active'=>1]);
+        DB::table('workspace_audit')->insert(['organization_id'=>$org,'actor_id'=>'local-console','action'=>'member.provision','details'=>json_encode(['user_id'=>$id,'branch_id'=>$branch,'role'=>$role],JSON_THROW_ON_ERROR),'created_at'=>now('UTC')]);
+    });
+    $this->info('Staff provisioned: '.$id);return 0;
+})->purpose('Provision a new staff account locally without changing existing users');
