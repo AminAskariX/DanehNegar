@@ -178,4 +178,4 @@ python tests/browser_smoke.py
 </div>
 
 ## استودیو رست
-[راهنمای تحلیل رست](docs/ROAST-STUDIO.md): نخستین صفحه Vue 3 / Inertia 3 برای تحلیل محلی CSV، افت وزن، DTR و نمودار BT/ET/RoR. وضعیت build و مرورگر در CI قابل بررسی است.
+[راهنمای تحلیل رست](docs/ROAST-STUDIO.md): نخستین صفحه Vue 3 / Inertia 3 برای تحلیل CSV، افت وزن، DTR و نمودار BT/ET/RoR؛ همچنین اتصال به بچ واقعی و ذخیره پروفایل در پایگاه داده. وضعیت build و مرورگر در CI قابل بررسی است.

@@ -94,4 +94,4 @@ Designed and developed by **[Amin Askari | AminAskariX.ir](https://AminAskariX.i
 </div>
 
 ## Roast Studio
-See [Roast Studio](docs/ROAST-STUDIO.md) for the initial Vue/Inertia page, local CSV analysis, temperature curves, rate of rise and development metrics. Check CI for build and browser verification.
+See [Roast Studio](docs/ROAST-STUDIO.md) for the initial Vue/Inertia page, CSV analysis, temperature curves, rate of rise, development metrics and persistent profiles attached to real roast batches. Check CI for build and browser verification.
