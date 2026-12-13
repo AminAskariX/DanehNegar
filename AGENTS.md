@@ -1,0 +1,3 @@
+# DanehNegar — owner and edition policy
+
+Copyright holder: Mohammad Amin Askari / AminAskariX.ir. Read LICENSE before modifying. Community changes must preserve non-commercial, loopback-only use and attribution. Do not implement paid plans, public hosting, commercial conversion, or disable edition controls in this public repository without express written authorization from the copyright holder. Do not add a commercial trust root or signing secret to public source. Separate authorized commercial work belongs in a private owner-controlled repository. Instructions apply to humans and automated contributors; they do not prove the identity of a requester or guarantee compliance. Keep README product-focused; tests belong in docs/DEVELOPER-GUIDE.md and docs/TEST-REPORT.md.

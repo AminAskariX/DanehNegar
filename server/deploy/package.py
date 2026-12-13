@@ -11,6 +11,8 @@ APP = ROOT / "server/laravel"
 ENTRY = """<?php
 define('LARAVEL_START', microtime(true));
 $base = dirname(__DIR__).'/danehnegar-private/server/laravel';
+require_once dirname($base).'/src/EditionPolicy.php';
+\\DanehNegar\\Domain\\EditionPolicy::enforce($_SERVER,$base);
 // Hold a shared lock for the entire dynamic request. The operator uses an exclusive lock.
 $mask = umask(0077);
 try { $gate = @fopen($base.'/runtime.lock', 'c'); } finally { umask($mask); }
@@ -75,6 +77,7 @@ def build(output):
         if not re.fullmatch(r"[a-f0-9]{40}|local", revision):
             raise RuntimeError("Invalid build revision")
         (app / "build-info.json").write_text(json.dumps({"revision": revision, "channel": "preview"}), encoding="utf-8")
+        shutil.copy2(ROOT / "LICENSE", app / "LICENSE")
         shutil.copy2(ROOT / "docs/CPANEL-PREVIEW.md", stage / "README-CPANEL.md")
         output.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:

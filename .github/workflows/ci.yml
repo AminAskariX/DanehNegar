@@ -51,6 +51,7 @@ jobs:
       - run: php server/tests/release_preflight.php
       - run: php server/tests/release_switch.php
       - run: php server/tests/release_assets.php
+      - run: php server/tests/edition_policy.php
   laravel-foundation:
     runs-on: ubuntu-24.04
     defaults:
@@ -64,8 +65,6 @@ jobs:
           extensions: pdo_sqlite, mbstring, xml, curl, openssl
           tools: composer:v2
           coverage: none
-      # License is not yet selected; Composer's metadata warning is nonfatal.
-      # Invalid schemas still fail validation.
       - run: composer validate --no-check-lock
       - run: composer install --no-interaction --prefer-dist --no-progress
       - uses: actions/setup-node@v4

@@ -1,4 +1,8 @@
 import {empty,project,append,totals,jalali,fmt,migrate,lineage,parseInteger} from './domain.mjs';
+if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+ document.body.textContent='دانه‌نگار Community فقط برای استفاده محلی و غیرتجاری است.';
+ throw Error('Community edition requires localhost');
+}
 const KEY='daneh-negar-v1', app=document.querySelector('#app');
 let state=empty(), bootError='', snapshot=null;
 const setSnapshot=(next)=>{const serialized=JSON.stringify(next);localStorage.setItem(KEY,serialized);snapshot=serialized;state=next};

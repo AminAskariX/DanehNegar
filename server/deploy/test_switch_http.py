@@ -48,9 +48,10 @@ def run_switch_http(deploy, baseline, candidate, source, root, env, apache_image
         shutil.copy2(deploy/"apache-preview/index.php",public/"index.php")
         shutil.copy2(deploy/"apache-preview/.htaccess",public/".htaccess")
         conf=root/"apache-site.conf"
-        conf.write_text(f'<VirtualHost *:80>\nDocumentRoot "{public}"\n<Directory "{public}">\nOptions FollowSymLinks\nAllowOverride All\nRequire all granted\n</Directory>\n</VirtualHost>\n')
+        conf.write_text(f'<VirtualHost 127.0.0.1:{port}>\nDocumentRoot "{public}"\n<Directory "{public}">\nOptions FollowSymLinks\nAllowOverride All\nRequire all granted\n</Directory>\n</VirtualHost>\n')
+        ports=root/"apache-ports.conf";ports.write_text(f"Listen 127.0.0.1:{port}\n")
         container="dn-switch-"+str(port)
-        commandline=["docker","run","--rm","--name",container,"-p",f"127.0.0.1:{port}:80","-v",f"{root}:{root}","-v",f"{conf}:/etc/apache2/sites-enabled/000-default.conf:ro"]
+        commandline=["docker","run","--rm","--name",container,"--network","host","-v",f"{ports}:/etc/apache2/ports.conf:ro","-v",f"{root}:{root}","-v",f"{conf}:/etc/apache2/sites-enabled/000-default.conf:ro"]
         # The same absolute DB path is mounted in the disposable container.
         for k,v in env.items():
             if k not in ("PATH","HOME","TMPDIR"):commandline.extend(["-e",k+"="+v])
