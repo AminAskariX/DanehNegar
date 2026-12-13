@@ -98,3 +98,6 @@ CI بسته 49111949646 موفق بود و هر هفت Job اجرای 4911194961
 
 ## Gateway / Apache
 CI نسخه URLدار 49113881230 و 49113881231 موفق بود. مسیر مشترک ReleaseGateway و آزمون Apache در Docker، همراه با آزمون واقعی Chromium، اضافه شدند. Apache/cPanel واقعی و مسیر فعال‌سازی تولیدی هنوز تأیید نشده‌اند.
+
+## Artisan integration
+Application workflow 49134706561 and package workflow 49134706552 succeeded after the TypeScript array narrowing fix. Local export-folder selection, multi-file fallback, stale-file guard and browser coverage were added in 288265b; see Actions for current results. Product README no longer contains test commands or CI history.

@@ -2,17 +2,16 @@
 
 <img src="docs/assets/hero.svg" width="100%" alt="DanehNegar — From bean to business">
 
-# DanehNegar · دانه‌نگار
+# دانه‌نگار · DanehNegar
 
 **FROM BEAN TO BUSINESS**
 
-[![Application CI](https://github.com/AminAskariX/DanehNegar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AminAskariX/DanehNegar/actions/workflows/ci.yml)
-[![cPanel preview](https://github.com/AminAskariX/DanehNegar/actions/workflows/cpanel-preview.yml/badge.svg?branch=main)](https://github.com/AminAskariX/DanehNegar/actions/workflows/cpanel-preview.yml)
-![Stage](https://img.shields.io/badge/stage-development-C9A77C)
-![Locale](https://img.shields.io/badge/locale-fa--IR-305C4F)
-[![Stars](https://img.shields.io/github/stars/AminAskariX/DanehNegar)](https://github.com/AminAskariX/DanehNegar/stargazers)
+![Persian RTL](https://img.shields.io/badge/Persian-RTL-305C4F)
+![Jalali](https://img.shields.io/badge/Calendar-Jalali-305C4F)
+![Self hosted](https://img.shields.io/badge/Self--hosted-C9A77C)
+![Artisan](https://img.shields.io/badge/Artisan-JSON%20%2F%20CSV-305C4F)
 
-[فارسی](README.md) · [English](README.en.md) · [Roadmap](docs/ROADMAP.md) · [Issues](https://github.com/AminAskariX/DanehNegar/issues)
+[فارسی](README.md) · [English](README.en.md) · [راهنمای نصب / Installation](docs/CPANEL-PREVIEW.md) · [راهنمای کاربر / User guide](docs/USER-GUIDE.md)
 
 </div>
 
@@ -20,56 +19,107 @@
 
 ## قهوه، به زبان داده
 
-**دانه‌نگار یک فضای کار مستقل و فارسی‌محور برای رستری، کافه، باریستا و تیم کنترل کیفیت است.** از ورود دانه و رهگیری بچ تا تحلیل رست، دم‌آوری، مصرف مواد اولیه، فروش و گزارش مدیریتی، اطلاعات در یک چرخه عملیاتی به هم متصل‌اند.
+**دانه‌نگار فضای کار یکپارچه و فارسی‌محور برای رستری‌ها، کافه‌ها، باریستاها و فعالان صنعت قهوه ایران است.** از خرید دانه سبز تا رست، ترکیب، دم‌آوری و فروش، اطلاعات محصول و هزینه در یک چرخه به هم متصل می‌شوند. رابط راست‌چین، تاریخ شمسی، تومان، ارقام فارسی و تم روشن و تیره در قلب تجربه کاربری قرار دارند.
 
-طراحی برای فارسی‌زبانان از ابتدا انجام شده است: رابط RTL، تاریخ شمسی، منطقه زمانی تهران، تومان، پذیرش ارقام فارسی و عربی و تم روشن/تیره/سیستم.
+این نسخه پیش‌نمایش توسعه برای بررسی و استفاده آزمایشی است؛ انتشار پایدار هنوز ارائه نشده است.
 
-> **وضعیت: Development Preview.** برنامه سروری دارای احراز هویت، سازمان و شعبه، API و ذخیره دائمی است. هسته ماژول‌ها و مجموعه CI آزمون شده‌اند، اما هنوز نسخه پایدار، حسابداری رسمی، صندوق پرداخت کامل یا تأیید امنیت تولیدی منتشر نشده است.
+## فضای کار قهوه شما
 
-## ماژول‌ها
+</div>
 
-| ماژول | قابلیت موجود |
+<img src="docs/assets/roast-studio.svg" width="100%" alt="Illustration of Roast Studio with BT, ET, development time and Artisan import">
+
+<div dir="rtl">
+
+**رست دقیق‌تر:** منحنی دمای دانه و محیط، نرخ افزایش دما، افت وزن، زمان توسعه، مقایسه رست مرجع و اتصال پروفایل آرتیسان به بچ تولید.
+
+</div>
+
+<img src="docs/assets/cafe-workspace.svg" width="100%" alt="Illustration of Cafe Manager with order, stock and cost overview">
+
+<div dir="rtl">
+
+**مدیریت کسب‌وکار:** ثبت ورود مواد، ردیابی بچ، منوی کافه، سفارش چندمحصولی، مصرف خودکار مواد اولیه، گزارش فروش و هزینه. تصاویر این صفحه تصویرسازی معرفی قابلیت‌ها هستند، نه اسکرین‌شات واقعی یا داده عملیاتی.
+
+## امکانات برنامه
+
+| بخش | کاربرد |
 |---|---|
-| Inventory & Cost Engine | ورود، رست، ترکیب، مصرف، ضایعات، دفتر حرکت و بهای میانگین موزون |
-| [Roast Studio](docs/ROAST-STUDIO.md) | تحلیل CSV، BT/ET/RoR، افت وزن، DTR، مقایسه منحنی و ثبت پروفایل بچ |
-| [Brew Studio](docs/BREW-STUDIO.md) | نسبت‌ها، TDS، بازده تخمینی و ثبت اندازه‌گیری مرتبط با مصرف واقعی |
-| [Recipe Library](docs/RECIPE-LIBRARY.md) | دستور قابل استفاده مجدد از جلسه واقعی، جست‌وجو و بارگذاری اهداف |
-| [Sensory Lab](docs/SENSORY-LAB.md) | شدت حسی داخلی، توصیف طعم و مقایسه راداری؛ نه امتیاز رسمی SCA/CVA |
-| [Water Lab](docs/WATER-LAB.md) | سختی و قلیائیت، پروفایل آب و تخمین ترکیب حجمی |
-| [Coffee Passport](docs/COFFEE-PASSPORT.md) | منشأ اعلامی، شجره محموله و رهگیری هزینه و مصرف |
-| [Cafe Manager](docs/CAFE-MANAGER.md) | منو و سفارش چندمحصولی، رسید تاریخی و کسر اتمیک موجودی |
-| [Ingredient Engine](docs/INGREDIENT-ENGINE.md) | خرید، مصرف و ضایعات شیر، سیروپ و بسته‌بندی |
-| [Menu Versioning](docs/MENU-VERSIONING.md) | نسخه ثابت قیمت/دستور، بایگانی و حفظ رسیدهای قدیمی |
-| [Analytics](docs/CAFE-REPORTS.md) | فروش روزانه، دوره شمسی، هزینه و ضایعات، CSV |
-| [Device Hub](docs/DEVICE-HUB.md) | شبیه‌ساز، CSV، وزن و جریان؛ آداپتور خواندنی آزمایشی DN Scale v1، بدون تأیید سخت‌افزار |
-| [Workspace](docs/DESIGN-SYSTEM.md) | داشبورد شعبه، نقش‌های کاربری، ناوبری مشترک و تم پایدار |
+| انبار و هزینه | ورود دانه، تولید بچ رست، ترکیب درصدی، مصرف و ضایعات؛ محاسبه بهای میانگین موزون |
+| [استودیو رست](docs/ROAST-STUDIO.md) | تحلیل BT/ET/RoR، افت وزن، DTR، مقایسه پروفایل و ورود فایل Artisan |
+| [استودیو دم‌آوری](docs/BREW-STUDIO.md) | نسبت قهوه و آب، TDS، بازده تخمینی عصاره‌گیری و سوابق دم‌آوری |
+| [کتابخانه دستور](docs/RECIPE-LIBRARY.md) | ذخیره دستور از جلسه ثبت‌شده و استفاده دوباره از اهداف |
+| [آزمایشگاه حسی](docs/SENSORY-LAB.md) | ثبت شدت ویژگی‌ها، توصیف طعم و مقایسه راداری |
+| [آزمایشگاه آب](docs/WATER-LAB.md) | سختی، قلیائیت، پروفایل آب و تخمین ترکیب حجمی |
+| [شناسنامه قهوه](docs/COFFEE-PASSPORT.md) | منشأ اعلامی دانه، تاریخچه محموله، ترکیب، رست و مصرف |
+| [مدیریت کافه](docs/CAFE-MANAGER.md) | منو، سبد چندمحصولی، ثبت سفارش و رسید، کسر موجودی |
+| [مواد اولیه](docs/INGREDIENT-ENGINE.md) | خرید، مصرف دستورها، کنترل شیر، سیروپ و بسته‌بندی، ضایعات |
+| [گزارش مدیریتی](docs/CAFE-REPORTS.md) | فروش روزانه و ماه شمسی، هزینه، ضایعات و خروجی CSV |
+| [مرکز تجهیزات](docs/DEVICE-HUB.md) | شبیه‌ساز ترازو، نمودار وزن و جریان، CSV و پروتکل آزمایشی Bluetooth DN Scale v1 |
+| داشبورد و تیم | سازمان، شعبه، نقش مالک/مدیر/رستر/باریستا/مشاهده‌گر و تم یکپارچه |
+| [مدیریت داده](docs/BACKUP-RESTORE.md) | پشتیبان رمزنگاری‌شده، مدیریت نگهداری و بازیابی آفلاین |
 
-[اتصال Artisan](docs/ARTISAN-INTEGRATION.md): ورود JSON و CSV بومی پروفایل رست و تحلیل محلی/ثبت روی بچ موجود.
-
-## معماری و دقت داده
+## از ورود دانه تا فروش
 
 </div>
 
 ```mermaid
-flowchart TD
-    A["Persian RTL workspace"] --> B["Laravel 13 / Vue 3 / Inertia 3"]
-    B --> C["Scoped API / session / RBAC"]
-    C --> D["Inventory ledger and cost engine"]
-    D --> E["Roast / Brew / Labs / Passport"]
-    D --> F["Cafe orders / ingredients / reports"]
-    D --> G["SQLite / MySQL / MariaDB"]
-    G --> H["Encrypted backup / offline restore"]
+flowchart LR
+    A["Green coffee"] --> B["Inventory"]
+    B --> C["Roast Studio"]
+    D["Artisan JSON / CSV"] --> C
+    C --> E["Roasted lots"]
+    E --> F["Blend & Brew"]
+    E --> G["Cafe orders"]
+    H["Ingredients"] --> G
+    F --> I["Quality & Passport"]
+    G --> J["Sales & Cost reports"]
+    I --> J
 ```
 
 <div dir="rtl">
 
-مقادیر سروری وزن و پول به صورت عدد صحیح میلی‌گرم و ریال ذخیره می‌شوند؛ حجم مواد اولیه هزارم میلی‌لیتر و اقلام شمارشی به صورت عدد صحیح هستند. رابط مبلغ را به تومان و تاریخ را به شمسی نمایش می‌دهد. تراکنش، کنترل موجودی، شناسه تکرارپذیری و مجوز سازمان/شعبه در سرور بررسی می‌شوند.
+در دانه‌نگار، مقدار موجودی و بهای تمام‌شده بر پایه عملیات ثبت‌شده محاسبه می‌شوند. گزارش فروش به معنی تأیید پرداخت یا سود خالص حسابداری نیست. ارزیابی حسی داخلی نیز جایگزین استاندارد رسمی SCA/CVA نیست.
 
-فروش ثبت‌شده به معنی دریافت وجه نیست و مانده برآوردی فروش سود خالص حسابداری نیست. پروفایل کیفیت داخلی نیز گواهی رسمی محصول محسوب نمی‌شود.
+## اتصال به آرتیسان
 
-## شروع سریع — برنامه سروری
+</div>
 
-نیازمندی‌ها: PHP 8.4 نسخه ۶۴ بیتی، Composer 2، Node.js 22، npm، PDO SQLite و افزونه‌های موردنیاز Laravel. برای پشتیبان و ابزار ارتقا OpenSSL، Sodium و ZIP نیز لازم‌اند. دستورهای زیر برای محیط توسعه محلی هستند:
+<img src="docs/assets/device-artisan.svg" width="100%" alt="Artisan export workflow and Device Hub scale capture illustration">
+
+```mermaid
+flowchart LR
+    A["Artisan Desktop"] --> B["Export folder"]
+    B --> C["Choose JSON / CSV"]
+    C --> D["Review curves & events"]
+    D --> E["Select existing roast batch"]
+    E --> F["Save profile"]
+```
+
+<div dir="rtl">
+
+از Artisan خروجی JSON یا CSV بگیرید. در استودیو رست فایل را مستقیم انتخاب کنید یا پوشه خروجی را باز کنید و فهرست فایل‌ها را تازه‌سازی کنید. دمای BT/ET، واحد C/F و رویدادهای CHARGE، Dry End، First Crack و DROP خوانده می‌شوند. در صورت اتصال به بچ موجود، وزن و هزینه تاریخی انبار حفظ می‌شود و مصرف دوباره ثبت نمی‌شود.
+
+ارتباط فعلی از طریق فایل خروجی است؛ دریافت زنده Artisan و پشتیبانی از برندهای تجاری ترازو هنوز ارائه نشده‌اند. [راهنمای کامل اتصال آرتیسان](docs/ARTISAN-INTEGRATION.md)
+
+## نصب برنامه
+
+### نصب روی هاست اشتراکی cPanel — بدون SSH
+
+پیش‌نیاز: PHP 8.4، HTTPS، پایگاه MySQL یا MariaDB تازه و خالی، افزونه‌های PHP موردنیاز، امکان ایجاد پوشه خصوصی کنار public_html.
+
+1. آخرین بسته پیش‌نمایش را از قسمت Artifacts در [صفحه دریافت بسته cPanel](https://github.com/AminAskariX/DanehNegar/actions/workflows/cpanel-preview.yml) دریافت کنید (ورود GitHub ممکن است لازم باشد).
+2. ZIP را در ریشه حساب هاست استخراج کنید؛ پوشه danehnegar-private باید کنار public_html باشد، نه درون آن.
+3. در cPanel پایگاه داده خالی و کاربر مجاز آن را بسازید.
+4. در پوشه خصوصی danehnegar-private/server/laravel فایل install.token با ۶۴ نویسه هگز تصادفی ایجاد کنید و مجوز 0600 بدهید.
+5. با HTTPS وارد /install.php شوید و مشخصات پایگاه و حساب مالک را وارد کنید.
+6. پس از نصب وارد /login شوید و سازمان، شعبه و انبار را مدیریت کنید.
+
+پکیج آماده شامل vendor و فایل‌های ساخته‌شده رابط است؛ برای نصب روی میزبان به Composer یا Node.js نیاز نیست. این نصب‌کننده هنوز پیش‌نمایش است. قبل از استفاده واقعی، [راهنمای کامل نصب](docs/CPANEL-PREVIEW.md)، [شرایط پایگاه داده](docs/MYSQL-DEPLOYMENT.md) و [پشتیبان‌گیری](docs/BACKUP-RESTORE.md) را بخوانید.
+
+### نصب محلی از سورس
+
+PHP 8.4 (۶۴ بیتی)، Composer 2، Node.js 22، npm، PDO SQLite و افزونه‌های Laravel لازم است. دستورها در Linux/macOS یا محیط سازگار با Bash اجرا می‌شوند.
 
 </div>
 
@@ -89,93 +139,30 @@ php artisan serve --host=127.0.0.1
 
 <div dir="rtl">
 
-رمز مالک در ترمینال به صورت خصوصی درخواست می‌شود. از [localhost:8000/login](http://127.0.0.1:8000/login) وارد شوید. در Windows معادل PowerShell برای cp و touch قابل استفاده است. سرور توسعه را روی اینترنت عمومی منتشر نکنید.
+حساب مالک را هنگام اجرای دستور provision ایجاد کنید. رمز در ترمینال به صورت خصوصی درخواست می‌شود. سپس [127.0.0.1:8000/login](http://127.0.0.1:8000/login) را باز کنید. در Windows از معادل PowerShell برای cp و touch استفاده کنید. سرور توسعه را روی اینترنت عمومی قرار ندهید.
 
-### پیش‌نمونه مستقل مرورگری
+## شروع کار
 
-این رابط اولیه برای نمایش هسته محلی است و از برنامه Laravel و پایگاه سروری جداست. داده‌ها فقط در مرورگر ذخیره می‌شوند؛ همگام‌سازی سروری یا انتقال خودکار این داده‌ها وجود ندارد.
+1. وارد حساب مالک شوید و از داشبورد شعبه موردنظر را انتخاب کنید.
+2. در انبار محموله دانه سبز یا رست‌شده را ثبت کنید.
+3. برای رست، بچ تولید را ثبت و در Roast Studio پروفایل آن را اضافه کنید.
+4. برای دم‌آوری، مصرف واقعی را در انبار ثبت و اندازه‌گیری‌ها را در Brew Studio تکمیل کنید.
+5. در کافه، منو و مواد اولیه را تعریف و سفارش‌ها را ثبت کنید.
+6. گزارش‌ها را بررسی کنید و پشتیبان خصوصی تهیه کنید.
 
-</div>
+[راهنمای گام‌به‌گام کاربر](docs/USER-GUIDE.md) · [راهنمای مدیریت سرور](docs/SERVER-OPERATOR.md)
 
-```bash
-# From the repository root
-python -m http.server 8080 --bind 127.0.0.1
-```
+## اطلاعات بیشتر
 
-<div dir="rtl">
-
-[localhost:8080](http://127.0.0.1:8080) را باز کنید. برای داده‌های آزمایشی قبل از پاک کردن حافظه مرورگر، پشتیبان JSON بگیرید.
-
-## استقرار، داده و امنیت
-
-| بخش | وضعیت فعلی |
+| راهنما | موضوع |
 |---|---|
-| [پایگاه داده](docs/MYSQL-DEPLOYMENT.md) | SQLite پیش‌فرض؛ MySQL 8.4 و MariaDB 10.11 در CI آزمون شده‌اند، opt-in آزمایشی |
-| [انتقال SQLite](docs/SQLITE-TRANSFER.md) | انتقال آفلاین به مقصد خالی و هم‌نسخه |
-| [نصب cPanel](docs/CPANEL-PREVIEW.md) | ZIP شامل vendor/build؛ نصب‌کننده فارسی توکن‌دار، آزمون نصب محلی MariaDB |
-| [مدیریت سرور](docs/SERVER-OPERATOR.md) | توکن مستقل، نگهداری، ساخت و دانلود پشتیبان و بررسی اصالت |
-| [پشتیبان و بازیابی](docs/BACKUP-RESTORE.md) | AES-256-GCM، کلید مستقل، بازیابی CLI در مقصد خالی؛ سقف ۸ MiB داده JSON |
-| [امضای انتشار](docs/UPDATE-PREFLIGHT.md) | Ed25519، SHA-256، تطبیق نسخه و اعتبارسنجی ZIP |
-| [آماده‌سازی](docs/UPDATE-STAGING.md) | استخراج خصوصی، هش هر فایل، پشتیبان و برنامه مهاجرت |
-| [تمرین ارتقا](docs/UPDATE-REHEARSAL.md) | SQLite ایزوله، تطبیق داده/اسکیمای تاریخی و بررسی سلامت |
-| [جابه‌جایی نسخه](docs/UPDATE-SWITCH.md) | اشاره‌گر اتمیک و لغو پیش از ترافیک؛ آزمایش HTTP ایزوله با دو نسخه کامل؛ بدون اتصال به مسیر تولیدی |
+| [دستگاه‌ها](docs/DEVICE-HUB.md) | ترازو، ثبت وزن و بازخوانی CSV |
+| [Artisan](docs/ARTISAN-INTEGRATION.md) | واردکردن فایل و پوشه خروجی |
+| [پشتیبان و بازیابی](docs/BACKUP-RESTORE.md) | نگهداری امن اطلاعات |
+| [معماری و توسعه](docs/DEVELOPER-GUIDE.md) | راهنمای توسعه‌دهندگان |
+| [پیشنهاد و گزارش مشکل](https://github.com/AminAskariX/DanehNegar/issues) | ارتباط درباره پروژه |
 
-بسته آزمایشی cPanel از [Actions](https://github.com/AminAskariX/DanehNegar/actions/workflows/cpanel-preview.yml) در قسمت Artifacts قابل دریافت است (مدت نگهداری محدود). راهنمای نصب را پیش از استخراج بخوانید؛ فایل خصوصی و .env باید خارج از Document Root باشند. نصب واقعی روی Apache/cPanel، وابستگی‌های قفل‌شده و ممیزی تولیدی هنوز تأیید نشده‌اند.
-
-## ساختار مخزن
-
-</div>
-
-```text
-DanehNegar/
-├── index.html / src/          Independent browser prototype
-├── server/
-│   ├── src/                   PHP domain and release primitives
-│   ├── database/              SQLite and MySQL schemas
-│   ├── laravel/               Authenticated web application
-│   ├── deploy/                Packaging, installer and CI rehearsals
-│   └── tests/                 Domain and concurrency tests
-├── tests/                     JavaScript and browser tests
-├── docs/                      Technical and operational guides
-└── .github/workflows/         Application and cPanel CI
-```
-
-<div dir="rtl">
-
-## آزمون‌ها
-
-</div>
-
-```bash
-# Repository root
-node --test tests/*.test.mjs server/laravel/tests/workspace.test.mjs
-php server/tests/run.php
-php server/tests/sqlite.php
-php server/tests/concurrent.php
-php server/tests/release_preflight.php
-php server/tests/release_switch.php
-
-# Laravel directory
-cd server/laravel
-npm run typecheck
-npm test
-npm run build
-php tests/smoke.php
-```
-
-<div dir="rtl">
-
-آزمون HTTP و مرورگر روی دیتابیس موقت، رقابت هم‌زمانی، انتقال و بازیابی سه موتور و نصب بسته در CI اجرا می‌شوند. هرگز fixtureهای CI را روی داده واقعی اجرا نکنید. [گزارش آزمون](docs/TEST-REPORT.md) و [اجرای زنده CI](https://github.com/AminAskariX/DanehNegar/actions) مرجع بررسی نتیجه هستند.
-
-## نقشه راه
-
-هسته انبار و ابزارهای تخصصی، مدیریت کافه و گزارش‌ها، بومی‌سازی، نصب آزمایشی و پشتیبان‌گیری پیاده‌سازی شده‌اند. اولویت‌های باقی‌مانده: ارتقای عملیاتی و مسیر بازگشت، تمرین مهاجرت هم‌موتور MySQL/MariaDB، Device Hub، همگام‌سازی آفلاین سروری، تکمیل فرانت‌اند، بازیابی رمز و دعوت کارکنان، ممیزی امنیت/کارایی و انتشار پایدار. جزئیات: [Roadmap](docs/ROADMAP.md) · [API](docs/HTTP-API.md) · [معماری](docs/ARCHITECTURE.md).
-
-## مشارکت و مجوز
-
-پیشنهادها و خطاها را با سناریوی قابل بازتولید در [Issues](https://github.com/AminAskariX/DanehNegar/issues) ثبت کنید. برای گزارش امنیتی حساس از مسیر خصوصی [وب‌سایت سازنده](https://AminAskariX.ir) هماهنگ کنید.
-
-دانه‌نگار مستقل است؛ [Beanconqueror](https://github.com/graphefruit/Beanconqueror) الهام مفهومی در ثبت تجربه قهوه بوده است، نه فورک یا ترجمه و نه وابستگی رسمی. متن مجوز رسمی هنوز ثبت نشده؛ مشاهده عمومی سورس به تنهایی مجوز بازتوزیع یا استفاده تجاری نیست.
+دانه‌نگار با الهام مفهومی از ابزارهای ثبت تجربه قهوه مانند Beanconqueror توسعه یافته و فورک یا محصول وابسته به Beanconqueror یا Artisan نیست. مجوز رسمی هنوز تعیین نشده است؛ انتشار عمومی سورس به‌تنهایی مجوز بازتوزیع نیست.
 
 </div>
 
@@ -183,7 +170,9 @@ php tests/smoke.php
 
 <div align="center">
 
-<img src="icon.svg" width="56" alt="DanehNegar mark">
+<img src="icon.svg" width="52" alt="DanehNegar">
+
+**از دانه تا کسب‌وکار · FROM BEAN TO BUSINESS**
 
 طراحی و برنامه‌نویسی: **م. امین عسکری | [AminAskariX.ir](https://AminAskariX.ir)**
 
