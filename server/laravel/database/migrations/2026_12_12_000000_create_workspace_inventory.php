@@ -6,6 +6,10 @@ use Illuminate\Support\Facades\DB;
 return new class extends Migration {
     public function up(): void
     {
+        if(DB::connection()->getDriverName()==='mysql'){
+            if(!config('danehnegar.experimental_mysql',false))throw new RuntimeException('MySQL deployment is experimental; explicit opt-in required.');
+            \DanehNegar\Domain\MysqlSchema::apply(DB::connection()->getPdo(),'core');return;
+        }
         if (DB::connection()->getDriverName() !== 'sqlite') {
             throw new RuntimeException('This reference migration supports SQLite only.');
         }

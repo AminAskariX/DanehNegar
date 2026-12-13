@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration {
     public function up():void {
+        if(DB::connection()->getDriverName()==='mysql'){\DanehNegar\Domain\MysqlSchema::apply(DB::connection()->getPdo(), '2026_12_12_000005_create_brew_recipes');return;}
         DB::unprepared('CREATE TABLE brew_recipes (
             organization_id TEXT NOT NULL,
             branch_id TEXT NOT NULL,

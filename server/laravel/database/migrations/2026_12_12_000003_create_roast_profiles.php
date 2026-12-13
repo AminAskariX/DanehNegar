@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration {
     public function up():void {
+        if(DB::connection()->getDriverName()==='mysql'){\DanehNegar\Domain\MysqlSchema::apply(DB::connection()->getPdo(), '2026_12_12_000003_create_roast_profiles');return;}
         DB::unprepared('CREATE TABLE roast_profiles (
             organization_id TEXT NOT NULL,
             branch_id TEXT NOT NULL,

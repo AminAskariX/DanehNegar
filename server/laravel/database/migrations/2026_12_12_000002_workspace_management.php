@@ -9,6 +9,7 @@ return new class extends Migration {
         Schema::table('organizations',fn(Blueprint $t)=>$t->string('name',200)->nullable());
         Schema::table('branches',fn(Blueprint $t)=>$t->string('name',200)->nullable());
         Schema::create('workspace_audit',function(Blueprint $t){
+            if(\Illuminate\Support\Facades\DB::connection()->getDriverName()==='mysql'){$t->engine='InnoDB';$t->charset='utf8mb4';$t->collation='utf8mb4_bin';}
             $t->id();
             $t->string('organization_id',128);
             $t->string('actor_id',128);

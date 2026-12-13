@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 return new class extends Migration {
     public function up():void {
+        if(DB::connection()->getDriverName()==='mysql'){\DanehNegar\Domain\MysqlSchema::apply(DB::connection()->getPdo(), '2026_12_13_000011_create_ingredients');return;}
         DB::unprepared("CREATE TABLE ingredients (
             organization_id TEXT NOT NULL, branch_id TEXT NOT NULL, id TEXT NOT NULL,
             name TEXT NOT NULL, unit TEXT NOT NULL CHECK(unit IN ('g','ml','piece')),
