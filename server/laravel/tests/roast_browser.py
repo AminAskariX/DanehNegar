@@ -29,14 +29,24 @@ with sync_playwright() as p:
     # Import an Artisan export with intentionally different weights; existing inventory wins.
     fixture={"mode":"C","timex":[0.1,10.1,25.1,40.1,55.1,70.1,80.1],"temp1":[200,150,155,160,165,170,100],"temp2":[180,100,105,110,115,120,80],"timeindex":[1,2,4,0,0,0,5,0],"weight":[2000,1500,"g"],"title":"Artisan browser fixture"}
     before=page.request.get(BASE+'/api/v1/workspaces/a/main/lots').json()
-    page.locator('input[type=file]').set_input_files({'name':'roast.json','mimeType':'application/json','buffer':json.dumps(fixture).encode()})
+    page.get_by_label('ورود پروفایل Artisan JSON / CSV').set_input_files({'name':'roast.json','mimeType':'application/json','buffer':json.dumps(fixture).encode()})
     expect(page.get_by_test_id('artisan-notice')).to_contain_text('وزن بچ انبار حفظ شد')
     expect(page.get_by_label('وزن سبز (گرم)')).to_have_value('1000')
     expect(page.get_by_label('وزن رست (گرم)')).to_have_value('840')
     expect(page.get_by_label('تخلیه (ثانیه)')).to_have_value('60')
     expect(page.get_by_label('ترک اول (ثانیه)')).to_have_value('45')
+    page.locator('summary').filter(has_text='پوشه خروجی آرتیسان').click()
+    page.get_by_label('انتخاب چند فایل خروجی').set_input_files([
+        {'name':'profile.json','mimeType':'application/json','buffer':json.dumps(fixture).encode()},
+        {'name':'ignore.txt','mimeType':'text/plain','buffer':b'ignored'}
+    ])
+    page.get_by_label('پروفایل خروجی').select_option(index=1)
+    page.get_by_role('button',name='بازخوانی پروفایل انتخاب‌شده').click()
+    expect(page.get_by_test_id('artisan-notice')).to_contain_text('Artisan browser fixture')
+    page.get_by_role('button',name='قطع دسترسی پوشه').click()
+    expect(page.get_by_label('پروفایل خروجی')).to_have_count(0)
     original=page.get_by_label('داده پروفایل').input_value()
-    page.locator('input[type=file]').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{}'})
+    page.get_by_label('ورود پروفایل Artisan JSON / CSV').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{}'})
     expect(page.get_by_role('alert')).to_contain_text('واحد دما')
     expect(page.get_by_label('داده پروفایل')).to_have_value(original)
     page.get_by_role('button',name='ذخیره پروفایل بچ').click()
