@@ -35,10 +35,11 @@ export function importArtisanJson(text:string):Imported{
     rows.push(row);
   }
   if(rows.length<2||rows.length>10000)fail('تعداد نمونه‌های تبدیل‌شده خارج از محدوده است.');
+  const eventIndices=idx as unknown[],sampleTimes=t as number[];
   function event(slot:number):number|null{
-    const n=idx[slot];if(n===0||n===-1||n===null)return null;
-    if(!Number.isInteger(n)||n<=charge||n>=end)fail('نقطه عطف خارج از محدوده رست.');
-    const elapsed=Math.round(t[n]-origin);
+    const n=eventIndices[slot];if(n===0||n===-1||n===null)return null;
+    if(typeof n!=='number'||!Number.isInteger(n)||n<=charge||n>=end)fail('نقطه عطف خارج از محدوده رست.');
+    const elapsed=Math.round(sampleTimes[n]-origin);
     if(elapsed<=0||elapsed>=duration)fail('نقطه عطف در دقت ثانیه‌ای قابل تبدیل نیست.');
     return elapsed;
   }
