@@ -52,6 +52,15 @@ assert code == 422 and data["db_password"] not in body
 assert not (base / "install.pending").exists()
 db("DROP TABLE preexisting")
 code,body = post(data)
+if '--failure' in sys.argv:
+    assert code == 503 and 'نصب قفل شد' in body, (code,body[:300])
+    assert (base / 'install.pending').exists()
+    assert not (base / 'install.complete').exists()
+    assert request('/')[0] == 503
+    assert request('/install.php')[0] == 404
+    assert post(data)[0] == 404
+    print('PASS failure state: app closed and repeat install denied')
+    sys.exit(0)
 assert code == 200 and "نصب با موفقیت انجام شد" in body, (code,body[:300])
 assert not token_path.exists()
 assert not (base / "install.pending").exists()
