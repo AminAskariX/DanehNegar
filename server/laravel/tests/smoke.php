@@ -12,9 +12,10 @@ foreach (['/','/up'] as $path) {
 }
 echo "PASS Laravel HTTP bootstrap and health\n";
 $connection=$app->make('db')->connection();
-if ($connection->getDriverName()!=='sqlite') throw new RuntimeException('Smoke expects SQLite');
-foreach(['organizations','branches','members','lots','operations','movements'] as $table){
+$driver=$connection->getDriverName();
+if (!in_array($driver,['sqlite','mysql'],true)) throw new RuntimeException('Unsupported smoke driver');
+foreach(['organizations','branches','members','lots','operations','movements','users','workspace_audit','roast_profiles','brew_sessions','brew_recipes','sensory_assessments','water_profiles','coffee_origins','cafe_menu','cafe_sales','cafe_orders','ingredients','ingredient_receipts','cafe_menu_ingredients','ingredient_consumption','cafe_menu_retirements','ingredient_waste'] as $table){
     if (!$connection->getSchemaBuilder()->hasTable($table)) throw new RuntimeException('Missing table: '.$table);
 }
-if ((int)$connection->getPdo()->query('PRAGMA foreign_keys')->fetchColumn()!==1) throw new RuntimeException('Foreign keys disabled');
+if ((int)$connection->getPdo()->query($driver==='sqlite'?'PRAGMA foreign_keys':'SELECT @@foreign_key_checks')->fetchColumn()!==1) throw new RuntimeException('Foreign keys disabled');
 echo "PASS Laravel migration schema and foreign keys\n";

@@ -129,3 +129,79 @@ jobs:
       - run: php server/tests/mysql.php && php server/tests/mysql_concurrent.php
         env:
           DN_MYSQL_DSN: mysql:host=127.0.0.1;port=${{ job.services.mysql.ports[3306] }};dbname=danehnegar_test;charset=utf8mb4
+  laravel-mysql-experimental:
+    runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-only
+          MYSQL_DATABASE: danehnegar_test
+          MYSQL_USER: dn_test
+          MYSQL_PASSWORD: ci-dn-only
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: danehnegar_test
+      DB_USERNAME: dn_test
+      DB_PASSWORD: ci-dn-only
+      DB_COLLATION: utf8mb4_bin
+      DN_EXPERIMENTAL_MYSQL: 'true'
+    defaults:
+      run:
+        working-directory: server/laravel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, mbstring, xml, curl, openssl
+          tools: composer:v2
+          coverage: none
+      # License is not yet selected; Composer's metadata warning is nonfatal.
+      # Invalid schemas still fail validation.
+      - run: composer validate --no-check-lock
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck && npm test && npm run build
+      - env:
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan migrate --force
+          php tests/smoke.php
+          php artisan migrate:rollback --force
+          php artisan migrate --force
+          php tests/smoke.php
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - env:
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+        run: |
+          DN_HTTP_TEST=1 php tests/seed_http.php
+          php artisan serve --host=127.0.0.1 --port=8090 > /tmp/dn-laravel.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8090/up > /dev/null && break; sleep 1; done
+          python3 tests/http_integration.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/workspace_e2e.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/management_integration.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/management_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/roast_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/brew_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/sensory_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/water_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/passport_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/cafe_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/stock_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/dashboard_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
