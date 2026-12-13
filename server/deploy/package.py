@@ -67,6 +67,7 @@ def build(output):
         shutil.copy2(ROOT / "server/deploy/operator.php", public / "operator.php")
         shutil.copy2(ROOT / "server/deploy/Operator.php", app / "Operator.php")
         (app / "operator-backups").mkdir(mode=0o700)
+        (app / "operator-updates").mkdir(mode=0o700)
         import os
         import re
         import json

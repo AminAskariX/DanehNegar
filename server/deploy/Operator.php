@@ -25,7 +25,7 @@ $tokenPath=$base.'/operator.token';$token=readToken($tokenPath);
 if($token==='')reject(404);
 $dir=$base.'/operator-backups';
 if(is_link($dir)||!is_dir($dir)||!is_writable($dir)||(fileperms($dir)&0077)!==0)reject(503,'پوشه خصوصی پشتیبان آماده نیست.');
-$method=$_SERVER['REQUEST_METHOD']??'GET';$authorized=false;$notice='';$summary=null;$files=[];
+$method=$_SERVER['REQUEST_METHOD']??'GET';$authorized=false;$notice='';$summary=null;$release=null;$files=[];
 $maintenance=$base.'/maintenance.flag';
 if($method==='GET'){
     $csrf=bin2hex(random_bytes(32));
@@ -79,6 +79,11 @@ if($method==='GET'){
                 $summary=['file'=>$name,'created_at'=>(string)($d['created_at']??''),'tables'=>count($d['rows']),'rows'=>array_sum(array_map('count',$d['rows']))];
                 $notice='اصالت فایل تأیید شد؛ سازگاری مقصد و بازیابی هنوز بررسی نشده‌اند.';
             }
+        }elseif($action==='verify-release'){
+            require_once $base.'/vendor/autoload.php';
+            $info=json_decode((string)@file_get_contents($base.'/build-info.json'),true);
+            $release=\DanehNegar\Domain\ReleasePreflight::verify($base.'/operator-updates',$base.'/release-public.key',(string)($info['revision']??''));
+            $notice='امضا، نسخه مبدأ و اثرانگشت بسته تأیید شد؛ هیچ فایلی نصب نشده است.';
         }elseif($action!=='view')reject(422,'عملیات نامعتبر است.');
         $names=glob($dir.'/dn-*.dnb')?:[];rsort($names,SORT_STRING);
         foreach(array_slice($names,0,100) as $p){
@@ -101,5 +106,5 @@ function hidden(string $csrf):void{echo '<input type="hidden" name="csrf" value=
 <section><h2>پشتیبان رمزنگاری‌شده</h2><p>کلید تصادفی ۳۲ بایتی را جدا از فایل نگه دارید. کلید ذخیره نمی‌شود.</p><form method="post" action="/operator.php"><?php hidden($csrf);?><label>کلید پشتیبان (۶۴ کاراکتر هگز)<input name="key" type="password" autocomplete="off" required></label><button name="action" value="backup">ایجاد پشتیبان</button></form></section>
 <section><h2>پشتیبان‌های اخیر</h2><p>حداکثر ۱۰۰ فایل؛ دانلود فقط به صورت رمزنگاری‌شده.</p><?php if(!$files):?><p>فایلی موجود نیست.</p><?php else:?><form method="post" action="/operator.php"><?php hidden($csrf);?><label>فایل<select name="file"><?php foreach($files as $f):?><option value="<?=h($f['name'])?>"><?=h($f['name'])?> — <?=$f['bytes']?> bytes</option><?php endforeach?></select></label><button name="action" value="download">دریافت فایل رمزنگاری‌شده</button><label>کلید برای بررسی اصالت<input name="key" type="password" autocomplete="off"></label><button name="action" value="inspect">بررسی اصالت</button></form><?php endif?>
 <?php if($summary):?><article><code><?=h($summary['file'])?></code><p><?=h($summary['created_at'])?> · <?=$summary['tables']?> جدول · <?=$summary['rows']?> ردیف</p></article><?php endif?></section>
-<section><h2>ارتقا و بازیابی</h2><p>در این نسخه فعال نیستند. فایل یا کد اجرایی از مرورگر پذیرفته نمی‌شود.</p></section><?php endif?>
+<section><h2>اعتبارسنجی بسته ارتقا</h2><p>کلید عمومی مورد اعتماد و سه فایل بسته را از طریق File Manager در مسیر خصوصی قرار دهید. این بررسی فقط خواندنی است.</p><form method="post" action="/operator.php"><?php hidden($csrf);?><button name="action" value="verify-release">بررسی امضای بسته ارتقا</button></form><?php if($release):?><article><p>نسخه مقصد: <code><?=h($release['to_revision'])?></code></p><p>SHA-256: <code><?=h($release['sha256'])?></code></p><p><?=$release['entries']?> فایل و پوشه · <?=$release['size']?> bytes</p></article><?php endif?><p>نصب بسته و بازیابی تحت وب هنوز غیرفعال‌اند.</p></section><?php endif?>
 <footer><p>طراحی و برنامه‌نویسی: م. امین عسکری | AminAskariX.ir<br><span dir="ltr">PERSIAN ROOTS. DIGITAL FUTURE.</span><br>ریشه‌های ایرانی، آینده دیجیتال.</p></footer></main></html>
