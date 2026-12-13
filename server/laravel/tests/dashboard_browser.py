@@ -1,0 +1,52 @@
+from playwright.sync_api import sync_playwright,expect
+BASE='http://127.0.0.1:8090'
+def login(page,user):
+    page.goto(BASE+'/login')
+    page.locator('[name=email]').fill(user+'@example.test')
+    page.locator('[name=password]').fill('only-for-ci-password')
+    page.get_by_role('button',name='ورود',exact=True).click()
+    expect(page.get_by_role('heading',name='نمای کلی انبار')).to_be_visible()
+def fits(page):
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),page.url
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    page=browser.new_page(viewport={'width':390,'height':844},color_scheme='light')
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    login(page,'stock_audit')
+    page.get_by_label('تم نمایش').select_option('dark')
+    expect(page.locator('html')).to_have_attribute('data-theme','dark')
+    page.get_by_role('link',name='داشبورد مرکزی',exact=True).click()
+    expect(page.get_by_role('heading',name='داشبورد مرکزی')).to_be_visible()
+    expect(page.locator('html')).to_have_attribute('data-theme','dark')
+    expect(page.get_by_test_id('dashboard-value')).not_to_have_text('—')
+    expect(page.get_by_test_id('dashboard-sales')).not_to_have_text('—')
+    assert page.get_by_test_id('dashboard-value').inner_text().endswith('تومان')
+    assert page.get_by_test_id('dashboard-green').inner_text().endswith('گرم')
+    nav=page.get_by_role('navigation',name='ناوبری اصلی')
+    expect(nav.get_by_role('link',name='داشبورد',exact=True)).to_have_attribute('aria-current','page')
+    fits(page)
+    for label in ('رست','دم‌آوری','ارزیابی حسی','آب','شناسنامه','کافه'):
+        page.get_by_role('navigation',name='ناوبری اصلی').get_by_role('link',name=label,exact=True).click()
+        expect(page.get_by_role('navigation',name='ناوبری اصلی').get_by_role('link',name=label,exact=True)).to_have_attribute('aria-current','page')
+        expect(page.locator('html')).to_have_attribute('data-theme','dark')
+        fits(page)
+    page.get_by_label('تم نمایش').select_option('light')
+    page.reload()
+    expect(page.locator('html')).to_have_attribute('data-theme','light')
+    page.get_by_label('تم نمایش').select_option('system')
+    expect(page.locator('html')).to_have_attribute('data-theme','light')
+    page.emulate_media(color_scheme='dark')
+    expect(page.locator('html')).to_have_attribute('data-theme','dark')
+    page.set_viewport_size({'width':1440,'height':900})
+    fits(page)
+    assert not errors,errors
+    v=browser.new_page(viewport={'width':390,'height':844})
+    login(v,'stock_view')
+    v.goto(BASE+'/dashboard')
+    expect(v.get_by_test_id('dashboard-green')).not_to_have_text('—')
+    expect(v.get_by_test_id('dashboard-value')).to_have_count(0)
+    expect(v.get_by_test_id('dashboard-sales')).to_have_count(0)
+    fits(v)
+    browser.close()
+print('PASS dashboard, shared navigation, theme persistence, system theme, role visibility and responsive layout')

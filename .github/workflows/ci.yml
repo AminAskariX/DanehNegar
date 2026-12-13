@@ -99,3 +99,4 @@ jobs:
           python3 tests/passport_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/cafe_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/stock_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/dashboard_browser.py || { cat /tmp/dn-laravel.log; exit 1; }

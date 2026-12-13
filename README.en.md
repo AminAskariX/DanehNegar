@@ -115,3 +115,5 @@ Cafe Manager additionally supports atomic multi-item orders with grouped stock d
 [Ingredient Engine](docs/INGREDIENT-ENGINE.md): weighted-average non-coffee inventory, immutable receipts and recipe-driven atomic consumption in multi-item orders.
 
 [Menu versioning](docs/MENU-VERSIONING.md) and [sales reports](docs/CAFE-REPORTS.md): immutable revisions, retirement and historical Tehran-local sales aggregation.
+
+[Design system and dashboard](docs/DESIGN-SYSTEM.md): shared navigation and persistent theme, branch inventory overview and authorized sales summary.
