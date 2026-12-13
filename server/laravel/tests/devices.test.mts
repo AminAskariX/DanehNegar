@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ScaleCapture,flowAt,summarize,simulatedSample,captureCsv,validateSample} from '../resources/js/domain/devices.ts';
+import {ScaleCapture,flowAt,summarize,simulatedSample,captureCsv,parseCaptureCsv,validateSample} from '../resources/js/domain/devices.ts';
 test('capture validates ordered integer samples and refuses after finish',()=>{
  const c=new ScaleCapture('simulator');assert.throws(()=>c.append({elapsedMs:1,weightMg:0}));
  c.append({elapsedMs:0,weightMg:0});c.append({elapsedMs:250,weightMg:150});
@@ -24,3 +24,14 @@ test('simulation is reproducible and tagged in export',()=>{
  assert.throws(()=>validateSample({elapsedMs:1800001,weightMg:0}));assert.throws(()=>validateSample({elapsedMs:0,weightMg:10000001}));
 });
 test('empty capture is unknown, not measured zero',()=>{assert.equal(summarize([]).weightMg,null);assert.equal(summarize([]).flow,null);});
+
+test('CSV roundtrip retains signed integer data and provenance',()=>{
+ const rows=[{elapsedMs:0,weightMg:-500},{elapsedMs:250,weightMg:123}];
+ assert.deepEqual(parseCaptureCsv(captureCsv('manual',rows)),{source:'manual',samples:rows});
+});
+test('CSV rejects mixed sources, malformed numbers, extra columns and nonmonotonic samples',()=>{
+ const h='source,elapsed_ms,weight_mg\n';
+ for(const bad of ['simulator,0,0\nbluetooth,1,1','manual,0,1e3','manual,0,1,2','manual,0,0\nmanual,0,2','manual,1,0','manual,0,10000001','manual,0,0\n\n']){
+  assert.throws(()=>parseCaptureCsv(h+bad));
+ }
+});

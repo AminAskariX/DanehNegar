@@ -41,6 +41,7 @@
 | [Ingredient Engine](docs/INGREDIENT-ENGINE.md) | خرید، مصرف و ضایعات شیر، سیروپ و بسته‌بندی |
 | [Menu Versioning](docs/MENU-VERSIONING.md) | نسخه ثابت قیمت/دستور، بایگانی و حفظ رسیدهای قدیمی |
 | [Analytics](docs/CAFE-REPORTS.md) | فروش روزانه، دوره شمسی، هزینه و ضایعات، CSV |
+| [Device Hub](docs/DEVICE-HUB.md) | شبیه‌ساز ترازو، نمودار وزن و جریان، ثبت و بازخوانی CSV محلی؛ بدون اتصال واقعی |
 | [Workspace](docs/DESIGN-SYSTEM.md) | داشبورد شعبه، نقش‌های کاربری، ناوبری مشترک و تم پایدار |
 
 ## معماری و دقت داده

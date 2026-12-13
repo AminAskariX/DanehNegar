@@ -37,6 +37,7 @@ DanehNegar is an independently developed Persian-first workspace for Iranian roa
 | [Ingredient Engine](docs/INGREDIENT-ENGINE.md) | Purchases, recipe consumption, waste and non-coffee stock |
 | [Menu Versioning](docs/MENU-VERSIONING.md) | Immutable revisions, retirement and historical price retention |
 | [Analytics](docs/CAFE-REPORTS.md) | Tehran-local sales, Jalali ranges, CSV, cost and waste |
+| [Device Hub](docs/DEVICE-HUB.md) | Scale simulator, live weight/flow and local CSV roundtrip; no physical connection yet |
 | [Workspace](docs/DESIGN-SYSTEM.md) | Branch dashboard, roles, shared navigation and persistent themes |
 
 ## Architecture

@@ -71,3 +71,24 @@ export class SimulatedScale implements ScaleAdapter{
   }
   stop():void{if(this.timer!==null){clearInterval(this.timer);this.timer=null;}}
 }
+
+
+/** Strict import of our own CSV interchange format. Never relabel recorded provenance. */
+export function parseCaptureCsv(text:string):{source:ScaleSource;samples:readonly ScaleSample[]}{
+  if(new TextEncoder().encode(text).length>1048576)throw Error('فایل بیش از حد بزرگ است.');
+  const lines=text.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').split('\n');
+  if(lines.at(-1)==='')lines.pop();
+  if(lines[0]!=='source,elapsed_ms,weight_mg'||lines.length<2||lines.length>MAX_SAMPLES+1)throw Error('ساختار فایل ثبت معتبر نیست.');
+  let capture:ScaleCapture|null=null;
+  for(const line of lines.slice(1)){
+    const match=/^(simulator|manual|bluetooth),(0|[1-9]\d{0,6}),(0|-?[1-9]\d{0,7})$/.exec(line);
+    if(!match)throw Error('ردیف فایل نامعتبر است.');
+    const source=match[1] as ScaleSource;
+    if(!capture)capture=new ScaleCapture(source);
+    if(capture.source!==source)throw Error('منابع ثبت نباید ترکیب شوند.');
+    capture.append({elapsedMs:Number(match[2]),weightMg:Number(match[3])});
+  }
+  if(!capture)throw Error('فایل خالی است.');
+  capture.finish();
+  return {source:capture.source,samples:capture.samples};
+}
