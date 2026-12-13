@@ -10,7 +10,15 @@ foreach (['/','/up'] as $path) {
     if ($path==='/'&&!str_contains((string)$response->getContent(),'دانه‌نگار')) throw new RuntimeException('Persian landing missing');
     $kernel->terminate($request,$response);
 }
-echo "PASS Laravel HTTP bootstrap and health\n";
+foreach([['HTTP_HOST'=>'coffee.example'],['REMOTE_ADDR'=>'192.0.2.1'],['HTTP_X_FORWARDED_FOR'=>'127.0.0.1']] as $server){
+    foreach(['/','/up','/api/v1/workspaces'] as $path){
+        $request=Illuminate\Http\Request::create($path,'GET',[],[],[],$server);
+        $response=$kernel->handle($request);
+        if($response->getStatusCode()!==403)throw new RuntimeException('Community deployment gate failed: '.$path);
+        $kernel->terminate($request,$response);
+    }
+}
+echo "PASS Laravel HTTP bootstrap, health and local edition gate\n";
 $connection=$app->make('db')->connection();
 $driver=$connection->getDriverName();
 if (!in_array($driver,['sqlite','mysql'],true)) throw new RuntimeException('Unsupported smoke driver');

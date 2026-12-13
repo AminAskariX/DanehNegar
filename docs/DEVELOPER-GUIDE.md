@@ -34,3 +34,6 @@ php tests/smoke.php
 
 ## Documentation maintenance
 The main READMEs describe installation, user-visible functionality, and actual limitations. Feature illustrations are labeled as such. Keep test results in TEST-REPORT.md and update ROADMAP.md separately. Do not present simulations, proposed integrations or tests as hardware compatibility.
+
+## Edition policy
+Read [LICENSE](../LICENSE), [AGENTS.md](../AGENTS.md) and [commercial edition policy](COMMERCIAL-EDITION.md). Run `php server/tests/edition_policy.php` for the policy checks. Public builds have no commercial trust root. Keep owner signing credentials and paid features outside the public repository.

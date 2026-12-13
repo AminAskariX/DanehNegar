@@ -8,10 +8,10 @@
 
 ![Persian RTL](https://img.shields.io/badge/Persian-RTL-305C4F)
 ![Jalali](https://img.shields.io/badge/Calendar-Jalali-305C4F)
-![Self hosted](https://img.shields.io/badge/Self--hosted-C9A77C)
+![Community](https://img.shields.io/badge/Community-Local%20only-C9A77C)
 ![Artisan](https://img.shields.io/badge/Artisan-JSON%20%2F%20CSV-305C4F)
 
-[فارسی](README.md) · [English](README.en.md) · [راهنمای نصب / Installation](docs/CPANEL-PREVIEW.md) · [راهنمای کاربر / User guide](docs/USER-GUIDE.md)
+[فارسی](README.md) · [English](README.en.md) · [مجوز / License](LICENSE) · [راهنمای کاربر / User guide](docs/USER-GUIDE.md)
 
 </div>
 
@@ -19,7 +19,7 @@
 
 **DanehNegar is a Persian-first workspace for roasteries, cafés, baristas and coffee businesses.** Connect green coffee purchases, production batches, brewing, ingredient consumption and sales in one workspace. RTL, Jalali dates, toman display, localized digits and light/dark themes are built into the experience.
 
-This is a development preview for evaluation. A stable release is not available yet.
+This Community development preview is for personal, educational and non-commercial evaluation on localhost. A stable release is not available yet.
 
 ## Your coffee workspace
 
@@ -87,18 +87,11 @@ The integration currently uses exported files, not a live Artisan connection. Co
 
 ## Installation
 
-### Shared hosting / cPanel — no SSH required
+### Choose your edition
 
-Requirements: PHP 8.4, HTTPS, a new empty MySQL or MariaDB database, necessary PHP extensions and a private directory alongside public_html.
+**Community** is free, source-available and limited to personal, educational and non-commercial evaluation on localhost. Business operations, public hosting and commercial use require prior written permission from the copyright holder. The commercial/Premium edition is reserved to the owner and is not yet available.
 
-1. Download the preview ZIP from Artifacts on the [cPanel package page](https://github.com/AminAskariX/DanehNegar/actions/workflows/cpanel-preview.yml) (GitHub login may be needed).
-2. Extract into the hosting account root. Keep danehnegar-private alongside, never inside, public_html.
-3. Create an empty database and its authorized database user.
-4. Create install.token inside the private danehnegar-private/server/laravel directory with 64 random hexadecimal characters and permissions 0600.
-5. Open /install.php over HTTPS, enter database settings and create the owner.
-6. Sign in at /login and manage your workspace.
-
-Composer and Node.js are not needed on the host for the built ZIP. This is a preview installer; read the [full installation guide](docs/CPANEL-PREVIEW.md), [database requirements](docs/MYSQL-DEPLOYMENT.md) and [backup guide](docs/BACKUP-RESTORE.md) before use.
+Public hosting is planned for authorized commercial builds only. [Commercial deployment guide](docs/COMMERCIAL-EDITION.md) · [Community license](LICENSE)
 
 ### Local installation from source
 
@@ -141,7 +134,7 @@ The owner command prompts privately for a password. Visit [127.0.0.1:8000/login]
 | [Developer guide](docs/DEVELOPER-GUIDE.md) | Architecture and development |
 | [Issues](https://github.com/AminAskariX/DanehNegar/issues) | Suggestions and feedback |
 
-DanehNegar is independent, conceptually inspired by coffee tools such as Beanconqueror, and is not a fork or affiliated product of Beanconqueror or Artisan. A formal license has not yet been added. Public source visibility does not grant redistribution rights.
+DanehNegar is independent, conceptually inspired by coffee tools such as Beanconqueror, and is not a fork or affiliated product of Beanconqueror or Artisan. The [Community License](LICENSE) permits non-commercial local use and modifications under its conditions. Commercial use and public hosting are reserved to the copyright holder. Request written permission via [AminAskariX.ir](https://AminAskariX.ir).
 
 ---
 

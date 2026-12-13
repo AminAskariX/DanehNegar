@@ -8,10 +8,10 @@
 
 ![Persian RTL](https://img.shields.io/badge/Persian-RTL-305C4F)
 ![Jalali](https://img.shields.io/badge/Calendar-Jalali-305C4F)
-![Self hosted](https://img.shields.io/badge/Self--hosted-C9A77C)
+![Community](https://img.shields.io/badge/Community-Local%20only-C9A77C)
 ![Artisan](https://img.shields.io/badge/Artisan-JSON%20%2F%20CSV-305C4F)
 
-[فارسی](README.md) · [English](README.en.md) · [راهنمای نصب / Installation](docs/CPANEL-PREVIEW.md) · [راهنمای کاربر / User guide](docs/USER-GUIDE.md)
+[فارسی](README.md) · [English](README.en.md) · [مجوز / License](LICENSE) · [راهنمای کاربر / User guide](docs/USER-GUIDE.md)
 
 </div>
 
@@ -21,7 +21,7 @@
 
 **دانه‌نگار فضای کار یکپارچه و فارسی‌محور برای رستری‌ها، کافه‌ها، باریستاها و فعالان صنعت قهوه ایران است.** از خرید دانه سبز تا رست، ترکیب، دم‌آوری و فروش، اطلاعات محصول و هزینه در یک چرخه به هم متصل می‌شوند. رابط راست‌چین، تاریخ شمسی، تومان، ارقام فارسی و تم روشن و تیره در قلب تجربه کاربری قرار دارند.
 
-این نسخه پیش‌نمایش توسعه برای بررسی و استفاده آزمایشی است؛ انتشار پایدار هنوز ارائه نشده است.
+این نسخه Community پیش‌نمایش توسعه برای استفاده شخصی، آموزشی و ارزیابی غیرتجاری روی localhost است؛ انتشار پایدار هنوز ارائه نشده است.
 
 ## فضای کار قهوه شما
 
@@ -105,18 +105,11 @@ flowchart LR
 
 ## نصب برنامه
 
-### نصب روی هاست اشتراکی cPanel — بدون SSH
+### انتخاب نسخه
 
-پیش‌نیاز: PHP 8.4، HTTPS، پایگاه MySQL یا MariaDB تازه و خالی، افزونه‌های PHP موردنیاز، امکان ایجاد پوشه خصوصی کنار public_html.
+نسخه **Community** رایگان، سورس‌قابل‌مشاهده و صرفاً برای یادگیری، ارزیابی و استفاده شخصی غیرتجاری روی localhost است. میزبانی عمومی، استفاده در عملیات واقعی کسب‌وکار و فروش بدون مجوز کتبی مالک مجاز نیست. نسخه تجاری و امکانات Premium در اختیار مالک محفوظ‌اند و هنوز عرضه نشده‌اند.
 
-1. آخرین بسته پیش‌نمایش را از قسمت Artifacts در [صفحه دریافت بسته cPanel](https://github.com/AminAskariX/DanehNegar/actions/workflows/cpanel-preview.yml) دریافت کنید (ورود GitHub ممکن است لازم باشد).
-2. ZIP را در ریشه حساب هاست استخراج کنید؛ پوشه danehnegar-private باید کنار public_html باشد، نه درون آن.
-3. در cPanel پایگاه داده خالی و کاربر مجاز آن را بسازید.
-4. در پوشه خصوصی danehnegar-private/server/laravel فایل install.token با ۶۴ نویسه هگز تصادفی ایجاد کنید و مجوز 0600 بدهید.
-5. با HTTPS وارد /install.php شوید و مشخصات پایگاه و حساب مالک را وارد کنید.
-6. پس از نصب وارد /login شوید و سازمان، شعبه و انبار را مدیریت کنید.
-
-پکیج آماده شامل vendor و فایل‌های ساخته‌شده رابط است؛ برای نصب روی میزبان به Composer یا Node.js نیاز نیست. این نصب‌کننده هنوز پیش‌نمایش است. قبل از استفاده واقعی، [راهنمای کامل نصب](docs/CPANEL-PREVIEW.md)، [شرایط پایگاه داده](docs/MYSQL-DEPLOYMENT.md) و [پشتیبان‌گیری](docs/BACKUP-RESTORE.md) را بخوانید.
+نصب روی هاست عمومی فقط برای نسخه تجاری مجاز مالک پیش‌بینی شده است. [راهنمای استقرار مجاز](docs/COMMERCIAL-EDITION.md) · [مجوز Community](LICENSE)
 
 ### نصب محلی از سورس
 
@@ -163,7 +156,7 @@ php artisan serve --host=127.0.0.1
 | [معماری و توسعه](docs/DEVELOPER-GUIDE.md) | راهنمای توسعه‌دهندگان |
 | [پیشنهاد و گزارش مشکل](https://github.com/AminAskariX/DanehNegar/issues) | ارتباط درباره پروژه |
 
-دانه‌نگار با الهام مفهومی از ابزارهای ثبت تجربه قهوه مانند Beanconqueror توسعه یافته و فورک یا محصول وابسته به Beanconqueror یا Artisan نیست. مجوز رسمی هنوز تعیین نشده است؛ انتشار عمومی سورس به‌تنهایی مجوز بازتوزیع نیست.
+دانه‌نگار با الهام مفهومی از ابزارهای ثبت تجربه قهوه مانند Beanconqueror توسعه یافته و فورک یا محصول وابسته به Beanconqueror یا Artisan نیست. [مجوز اختصاصی Community](LICENSE) اجازه استفاده محلی غیرتجاری و توسعه در همان چارچوب را می‌دهد. حقوق تجاری، انتشار وب و اعطای مجوز جداگانه برای مالک محفوظ‌اند. برای کسب مجوز تجاری: [AminAskariX.ir](https://AminAskariX.ir).
 
 </div>
 

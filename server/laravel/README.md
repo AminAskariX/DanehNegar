@@ -1,3 +1,5 @@
+> Community edition: localhost and non-commercial use only. [License](../../LICENSE) · [Commercial edition](../../docs/COMMERCIAL-EDITION.md).
+
 # DanehNegar server
 
 See [main README](../../README.md) / [English README](../../README.en.md) for the module inventory. This is the Laravel 13 application; the root browser prototype is independent.

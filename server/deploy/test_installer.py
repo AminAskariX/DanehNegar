@@ -32,6 +32,9 @@ def db(sql):
     subprocess.run(["php","-r",r'$p=new PDO("mysql:host=127.0.0.1;port=".getenv("DN_TEST_PORT").";dbname=dn_install;charset=utf8mb4","dn_install",getenv("DN_TEST_DB_PASSWORD"),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);$p->exec($argv[1]);',sql],check=True)
 
 assert request("/")[0] == 503
+for path in ("/","/install.php","/operator.php"):
+    assert request(path,headers={"Host":"coffee.example"})[0]==403
+    assert request(path,headers={"X-Forwarded-For":"127.0.0.1"})[0]==403
 assert request("/install.php")[0] == 404
 token = secrets.token_hex(32)
 token_path = base / "install.token"
