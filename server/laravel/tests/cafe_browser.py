@@ -223,5 +223,29 @@ with sync_playwright() as p:
     assert page.request.post(endpoint+'/menu/archive',data={'menu_id':'latte-v2'},headers=headers).status==200
     assert page.request.post(endpoint+'/menu/archive',data={'menu_id':'latte-v2'},headers=headers).status==200
     assert page.request.post(endpoint+'/orders',data={'order_id':'archived-latte','items':[{'menu_id':'latte-v2','cups':1}]},headers=headers).status==409
+    # Report must match all immutable receipts, even after menu revision/archive.
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    day=datetime.fromisoformat(old['recorded_at'].replace('Z','+00:00')).astimezone(ZoneInfo('Asia/Tehran')).date().isoformat()
+    query='/report?from='+day+'&to='+day
+    rr=page.request.get(endpoint+query,headers=headers)
+    assert rr.status==200,rr.status
+    report=rr.json()
+    receipts=page.request.get(endpoint,headers=headers).json()
+    all_receipts=receipts['recent_sales']+receipts['recent_orders']
+    same_day=[r for r in all_receipts if datetime.fromisoformat(r['recorded_at'].replace('Z','+00:00')).astimezone(ZoneInfo('Asia/Tehran')).date().isoformat()==day]
+    assert report['totals']['receipts']==len(same_day)
+    assert report['totals']['revenue_rial']==sum(r['revenue_rial'] for r in same_day)
+    assert report['totals']['ingredient_cost_rial']==sum(r.get('ingredient_cost_rial',0) for r in same_day)
+    assert report['totals']['estimated_contribution_rial']==report['totals']['revenue_rial']-report['totals']['estimated_total_cost_rial']
+    assert v.request.get(endpoint+query,headers=vh).status==403
+    assert page.request.get(endpoint+'/report?from=2020-01-01&to=2025-01-01',headers=headers).status==422
+    assert page.request.get(endpoint+'/report?from=2000-01-01&to=2000-01-01',headers=headers).json()['totals']['revenue_rial']==0
+    page.get_by_label('از تاریخ (میلادی)').fill(day)
+    page.get_by_label('تا تاریخ (میلادی)').fill(day)
+    page.get_by_role('button',name='دریافت گزارش فروش').click()
+    expect(page.get_by_test_id('report-revenue')).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert not errors,errors
     browser.close()
 print('PASS cafe browser: menu, atomic sale, receipt, replay, stock, overflow rollback and isolation')

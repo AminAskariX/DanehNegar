@@ -113,3 +113,5 @@ See [Roast Studio](docs/ROAST-STUDIO.md) for the initial Vue/Inertia page, CSV a
 Cafe Manager additionally supports atomic multi-item orders with grouped stock demand and cost-conserving receipt lines.
 
 [Ingredient Engine](docs/INGREDIENT-ENGINE.md): weighted-average non-coffee inventory, immutable receipts and recipe-driven atomic consumption in multi-item orders.
+
+[Menu versioning](docs/MENU-VERSIONING.md) and [sales reports](docs/CAFE-REPORTS.md): immutable revisions, retirement and historical Tehran-local sales aggregation.
