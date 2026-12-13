@@ -53,7 +53,7 @@ final class ReleasePreflight {
                 if(($s['encryption_method']??0)!==0)throw new RuntimeException('Encrypted ZIP entry rejected');
                 if($s['size']<0||$s['size']>self::MAX_EXPANDED-$expanded)throw new RuntimeException('ZIP expansion limit');
                 $expanded+=$s['size'];$seen[$clean]=!str_ends_with($name,'/');
-                if(in_array('.env',$parts,true)||preg_match('/(?:^|\/)(?:install\.(?:token|pending|complete|lock)|operator\.token|maintenance\.flag|runtime\.lock|[^\/]+\.(?:sqlite|sqlite-wal|sqlite-shm|dnb))$/i',$clean))throw new RuntimeException('Runtime data in release');
+                if(in_array('.env',$parts,true)||preg_match('/(?:^|\/)(?:install\.(?:token|pending|complete|lock)|operator\.token|release-public\.key|maintenance\.flag|runtime\.lock|[^\/]+\.(?:sqlite|sqlite-wal|sqlite-shm|dnb))$/i',$clean))throw new RuntimeException('Runtime data in release');
                 if(str_starts_with($clean,$prefix.'operator-backups/')||str_starts_with($clean,$prefix.'operator-updates/')||($seen[$clean]&&str_starts_with($clean,$prefix.'storage/')))throw new RuntimeException('Private runtime content in release');
             }
             foreach($seen as $name=>$regular){

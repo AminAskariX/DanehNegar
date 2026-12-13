@@ -51,6 +51,7 @@ jobs:
           php server/deploy/sign_release.php keygen "$stage/secret" "$stage/public"
           from=$(printf 'a%.0s' {1..40})
           php server/deploy/sign_release.php sign "$stage" "$stage/secret" "$stage/public" "$from"
+          php server/deploy/stage_fixture.php "$stage" "$stage/public" "$from"
       - name: Verify split-root archive and runtime
         run: |
           set -eu

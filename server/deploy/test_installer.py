@@ -152,6 +152,23 @@ assert operator("verify-release",token="bad")[0]==403
 code,html=operator("verify-release")
 assert code==200 and "امضا، نسخه مبدأ و اثرانگشت بسته تأیید شد" in html and target in html,(code,html[:400])
 assert json.loads((base/"build-info.json").read_text())["revision"]==revision
+assert operator("stage-release",key=key,confirm="STAGE")[0]==409
+assert operator("maintenance-on")[0]==200
+assert operator("stage-release",key=key,confirm="wrong")[0]==422
+env_before=(base/".env").read_bytes()
+code,html=operator("stage-release",key=key,confirm="STAGE")
+assert code==200 and "نسخه در محیط خصوصی آماده شد" in html,(code,html[:400])
+candidate=stage/"candidate"
+receipt=json.loads((candidate/"receipt.json").read_text())
+assert receipt["state"]=="staged-not-active" and receipt["to_revision"]==target
+assert (candidate/"tree/public_html/index.php").read_text()=="fixture"
+assert not (candidate/"tree"/prefix/".env").exists()
+assert (base/".env").read_bytes()==env_before
+assert json.loads((base/"build-info.json").read_text())["revision"]==revision
+assert (base/"operator-backups"/receipt["backup"]["file"]).is_file()
+assert operator("stage-release",key=key,confirm="STAGE")[0]==422
+assert request("/")[0]==503
+assert operator("maintenance-off")[0]==200
 with (stage/"package.zip").open("ab") as f:f.write(b"x")
 assert operator("verify-release")[0]==422
 assert request("/")[0]==200
