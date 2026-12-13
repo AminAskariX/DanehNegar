@@ -47,6 +47,19 @@ with sync_playwright() as p:
     page.get_by_role('button',name='دریافت ارزش موجودی').click()
     expect(page.get_by_test_id('inventory-value')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    day=datetime.fromisoformat(r.json()['waste']['created_at'].replace('Z','+00:00')).astimezone(ZoneInfo('Asia/Tehran')).date().isoformat()
+    query='/cafe/report?from='+day+'&to='+day
+    report=page.request.get(base+query,headers=h).json()
+    assert report['waste']['ingredient_value_rial']==75000
+    assert report['waste']['ingredient_records']==2
+    assert report['waste']['total_value_rial']==report['waste']['coffee_value_rial']+75000
+    assert report['totals']['estimated_contribution_rial']==report['totals']['revenue_rial']-report['totals']['estimated_total_cost_rial']
+    page.get_by_label('از تاریخ (میلادی)').fill(day)
+    page.get_by_label('تا تاریخ (میلادی)').fill(day)
+    page.get_by_role('button',name='دریافت گزارش فروش').click()
+    expect(page.get_by_test_id('report-waste')).to_be_visible()
     assert not errors,errors
     v=browser.new_page()
     vh=login(v,'stock_view')

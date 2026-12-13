@@ -88,7 +88,23 @@ final class CafeManager {
             $finish=fn($r)=>$r+['estimated_contribution_rial'=>$r['revenue_rial']-$r['estimated_total_cost_rial']];
             ksort($days);$series=[];foreach($days as $date=>$r)$series[]=['date'=>$date]+$finish($r);
             $products=array_values($products);usort($products,fn($x,$y)=>($y['cups']<=>$x['cups'])?:strcmp($x['menu_id'],$y['menu_id']));
-            return ['from'=>$from,'to'=>$to,'timezone'=>'Asia/Tehran','totals'=>$finish($total),'days'=>$series,'top_menu_versions'=>array_slice($products,0,20)];
+            // Waste is not part of sale receipts. Keep its historical cost explicitly separate.
+            $waste=['coffee_value_rial'=>0,'ingredient_value_rial'=>0,'coffee_records'=>0,'ingredient_records'=>0];
+            $coffeeWaste=DB::table('movements as m')->join('operations as o',function($j){
+                $j->on('m.organization_id','=','o.organization_id')->on('m.branch_id','=','o.branch_id')->on('m.operation_id','=','o.id');
+            })->where('m.organization_id',$org)->where('m.branch_id',$branch)->where('m.direction','out')->where('o.action','waste')->where('o.recorded_at','>=',$a)->where('o.recorded_at','<',$b)->select('m.value_rial')->cursor();
+            foreach($coffeeWaste as $row){
+                if(++$count>50000)throw new HttpException(422,'بازه گزارش را کوچک‌تر کنید.');
+                $waste['coffee_records']++;
+                $waste['coffee_value_rial']=InventoryMath::add($waste['coffee_value_rial'],(int)$row->value_rial);
+            }
+            foreach($this->table('ingredient_waste',$org,$branch)->where('created_at','>=',$a)->where('created_at','<',$b)->select('value_rial')->cursor() as $row){
+                if(++$count>50000)throw new HttpException(422,'بازه گزارش را کوچک‌تر کنید.');
+                $waste['ingredient_records']++;
+                $waste['ingredient_value_rial']=InventoryMath::add($waste['ingredient_value_rial'],(int)$row->value_rial);
+            }
+            $waste['total_value_rial']=InventoryMath::add($waste['coffee_value_rial'],$waste['ingredient_value_rial']);
+            return ['waste'=>$waste,'from'=>$from,'to'=>$to,'timezone'=>'Asia/Tehran','totals'=>$finish($total),'days'=>$series,'top_menu_versions'=>array_slice($products,0,20)];
         });
     }
 

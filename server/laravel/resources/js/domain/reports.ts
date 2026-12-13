@@ -1,6 +1,6 @@
 export type Range={from:string;to:string};
 export type SalesTotals={receipts:number;cups:number;revenue_rial:number;coffee_cost_rial:number;ingredient_cost_rial:number;estimated_other_rial:number;estimated_total_cost_rial:number;estimated_contribution_rial:number};
-export type SalesReport=Range&{totals:SalesTotals;days:(SalesTotals&{date:string})[];top_menu_versions:{menu_id:string;name:string;cups:number;revenue_rial:number}[]};
+export type SalesReport=Range&{waste?:{coffee_value_rial:number;ingredient_value_rial:number;coffee_records:number;ingredient_records:number;total_value_rial:number};totals:SalesTotals;days:(SalesTotals&{date:string})[];top_menu_versions:{menu_id:string;name:string;cups:number;revenue_rial:number}[]};
 const gregorian=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',calendar:'gregory',numberingSystem:'latn',year:'numeric',month:'2-digit',day:'2-digit'});
 const persian=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tehran',calendar:'persian',numberingSystem:'latn',year:'numeric',month:'numeric',day:'numeric'});
 function parts(f:Intl.DateTimeFormat,d:Date){const p=f.formatToParts(d);return ['year','month','day'].map(k=>p.find(x=>x.type===k)!.value)}
