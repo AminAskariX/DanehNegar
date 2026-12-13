@@ -43,7 +43,7 @@ def run_switch_http(deploy, baseline, candidate, source, root, env, apache_image
     container=None
     if apache_image:
         private=root/"gateway-private";private.mkdir(mode=0o700)
-        for name in ("InstanceBackup","ReleaseSwitch","ReleaseAssets","ReleaseRuntime","ReleaseGateway"):
+        for name in ("InstanceBackup","ReleaseSwitch","ReleaseAssets","ReleaseRuntime","EditionPolicy","ReleaseGateway"):
             shutil.copy2(deploy.parent/"src"/(name+".php"),private/(name+".php"))
         shutil.copy2(deploy/"apache-preview/index.php",public/"index.php")
         shutil.copy2(deploy/"apache-preview/.htaccess",public/".htaccess")
@@ -84,6 +84,9 @@ def run_switch_http(deploy, baseline, candidate, source, root, env, apache_image
             code,assets,asset_headers=request("/assets/design.css");assert code==200 and asset_headers["Cache-Control"]=="no-store" and asset_headers["X-Content-Type-Options"]=="nosniff"
             for path in ("/build/manifest.json","/assets/.env","/assets/%2e%2e/index.php","/assets/%64esign.css","/assets/missing.css","/build/assets/../../index.php"):
                 assert request(path)[0]==404,path
+            for path in ("/","/up","/assets/design.css",rev_a+"/assets/design.css"):
+                assert request(path,headers={"Host":"coffee.example"})[0]==403
+                assert request(path,headers={"X-Forwarded-For":"127.0.0.1"})[0]==403
             assert request(rev_b+"/assets/design.css")[0]==404
             assert request(rev_a+"/assets/design.css")[1]==assets
             if apache_image:

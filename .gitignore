@@ -3,3 +3,9 @@ node_modules/
 /vendor/
 /storage/*.key
 .DS_Store
+
+# Private deployment credentials; never commit them.
+deployment.json
+deployment.sig
+*.secret
+owner.public

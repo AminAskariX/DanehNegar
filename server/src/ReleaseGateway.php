@@ -15,6 +15,8 @@ final class ReleaseGateway {
     }
     private static function notFound():void{http_response_code(404);header('Cache-Control: no-store');}
     public static function handle(string $root,bool $fixtureHeader=false):void{
+        // Multi-release integration is still Community-only; owner deployment is not wired here.
+        if(!EditionPolicy::local($_SERVER)){http_response_code(403);header('Cache-Control: no-store');return;}
         try{
             $switch=new ReleaseSwitch($root);
             $uri=$_SERVER['REQUEST_URI']??'/';$method=$_SERVER['REQUEST_METHOD']??'GET';

@@ -34,5 +34,6 @@ if(PHP_SAPI==='cli'){
     }exit;
 }
 if(!in_array($_SERVER['REMOTE_ADDR']??'',['127.0.0.1','::1'],true)){http_response_code(404);exit;}
+require __DIR__.'/../src/EditionPolicy.php';
 require __DIR__.'/../src/ReleaseGateway.php';
 \DanehNegar\Domain\ReleaseGateway::handle($root,true);
