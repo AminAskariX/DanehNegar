@@ -56,6 +56,7 @@ if($method==='GET'){
             if($action==='backup'){
                 $hex=input('key');
                 if(!preg_match('/\A[a-fA-F0-9]{64}\z/',$hex))reject(422,'کلید پشتیبان باید ۶۴ کاراکتر هگز تصادفی باشد.');
+                if(count(glob($dir.'/dn-*.dnb')?:[])>=100)throw new RuntimeException('Backup directory limit reached');
                 $app=require $base.'/bootstrap/app.php';$app->usePublicPath($public);
                 $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
                 $blob=\DanehNegar\Domain\InstanceBackup::snapshot(\Illuminate\Support\Facades\DB::connection()->getPdo(),hex2bin($hex));

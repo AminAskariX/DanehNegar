@@ -12,7 +12,8 @@ ENTRY = """<?php
 define('LARAVEL_START', microtime(true));
 $base = dirname(__DIR__).'/danehnegar-private/server/laravel';
 // Hold a shared lock for the entire dynamic request. The operator uses an exclusive lock.
-$gate = @fopen($base.'/runtime.lock', 'c');
+$mask = umask(0077);
+try { $gate = @fopen($base.'/runtime.lock', 'c'); } finally { umask($mask); }
 if (!$gate || !flock($gate, LOCK_SH | LOCK_NB) || is_file($base.'/maintenance.flag') || is_file($base.'/install.pending') || !is_file($base.'/.env')) {
     http_response_code(503); header('Cache-Control: no-store');
     exit('DanehNegar is not ready. See the private installation guide.');

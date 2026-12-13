@@ -123,3 +123,5 @@ Cafe Manager additionally supports atomic multi-item orders with grouped stock d
 The cPanel preview now includes an experimental token-protected web installer. See [deployment guide](docs/CPANEL-PREVIEW.md). Production readiness has not been established.
 
 [Encrypted instance backup](docs/BACKUP-RESTORE.md): independent key, authenticated snapshots, and verified restore into an empty offline database. Server-operator CLI only; web management is not available yet.
+
+[Private server operator console](docs/SERVER-OPERATOR.md): encrypted backup creation, download, authentication check and maintenance gate. No web restore or executable update yet.

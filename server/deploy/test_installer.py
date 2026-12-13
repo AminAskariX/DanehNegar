@@ -81,3 +81,58 @@ w=json.loads(s)["workspaces"]
 assert len(w)==1 and w[0]["role"]=="owner" and w[0]["organization_name"]=="کافه آزمون"
 assert request("/.env")[0] in (403,404)
 print("PASS packaged installer: disabled, CSRF, token, nonempty database, setup, owner login, reinstall lock")
+
+
+# Server operator authorization is independent from the logged-in owner.
+import fcntl
+assert request("/operator.php")[0] == 404
+op_token=secrets.token_hex(32)
+op_path=base/"operator.token"
+op_path.write_text(op_token)
+op_path.chmod(0o600)
+code,html=request("/operator.php")
+assert code==200 and "مدیریت زیرساخت" in html
+assert "پشتیبان‌های اخیر" not in html
+op_csrf=re.search(r'name="csrf" value="([a-f0-9]{64})"',html).group(1)
+def operator(action,**args):
+    fields=dict(csrf=op_csrf,token=op_token,action=action)
+    fields.update(args)
+    return request("/operator.php",urllib.parse.urlencode(fields).encode(),{"Content-Type":"application/x-www-form-urlencoded"})
+assert operator("view",token="bad")[0]==403
+assert operator("maintenance-on",csrf="bad")[0]==403
+assert operator("restore")[0]==422
+assert operator("view")[0]==200
+# An in-flight request holds a shared lock; changes cannot race it.
+with (base/"runtime.lock").open("a") as lock:
+    fcntl.flock(lock,fcntl.LOCK_SH|fcntl.LOCK_NB)
+    assert operator("maintenance-on")[0]==409
+    assert not (base/"maintenance.flag").exists()
+assert operator("maintenance-on")[0]==200
+assert request("/")[0]==503
+assert request("/api/v1/workspaces",headers={"Accept":"application/json"})[0]==503
+assert operator("backup",key="bad")[0]==422
+key=secrets.token_hex(32)
+code,html=operator("backup",key=key)
+assert code==200 and "پشتیبان رمزنگاری‌شده ایجاد شد" in html,(code,html[:400])
+assert key not in html and op_token not in html
+name=re.search(r'value="(dn-[0-9]{8}-[0-9]{6}-[a-f0-9]{16}\.dnb)"',html).group(1)
+path=base/"operator-backups"/name
+assert path.is_file() and (path.stat().st_mode & 0o077)==0
+assert operator("inspect",file=name,key=secrets.token_hex(32))[0]==422
+code,html=operator("inspect",file=name,key=key)
+assert code==200 and "اصالت فایل تأیید شد" in html and "23 جدول" in html
+assert operator("download",file="../.env")[0]==422
+fields=urllib.parse.urlencode(dict(csrf=op_csrf,token=op_token,action="download",file=name)).encode()
+with client.open(urllib.request.Request(url+"/operator.php",data=fields),timeout=90) as r:
+    assert r.status==200 and r.headers["Content-Type"]=="application/octet-stream"
+    assert r.headers["Content-Disposition"]=='attachment; filename="'+name+'"'
+    blob=r.read()
+assert blob==path.read_bytes() and blob.startswith(b"DNBACKUP1\n")
+assert b"owner@example.test" not in blob
+assert operator("maintenance-off")[0]==200
+assert request("/")[0]==200
+assert request("/api/v1/workspaces",headers={"Accept":"application/json"})[0]==200
+op_path.unlink()
+assert request("/operator.php")[0]==404
+assert operator("view")[0]==404
+print("PASS operator separation, CSRF, maintenance gate, encrypted backup, inspect, download, revocation")
