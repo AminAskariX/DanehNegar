@@ -77,6 +77,14 @@ jobs:
           php artisan migrate --force
           php tests/smoke.php
           php tests/service_transaction.php
+          DN_HTTP_TEST=1 php tests/seed_http.php
+          DN_HTTP_TEST=1 php tests/transfer_fixture.php
+          dnbackup=$(mktemp -d)
+          DN_HTTP_TEST=1 php tests/backup_integration.php create "$dnbackup"
+          php artisan migrate:rollback --force
+          php artisan migrate --force
+          DN_HTTP_TEST=1 php tests/backup_integration.php restore "$dnbackup"
+          rm -rf "$dnbackup"
           php artisan migrate:rollback --force
           php artisan migrate --force
           php tests/smoke.php
@@ -187,6 +195,12 @@ jobs:
           DB_CONNECTION=sqlite DB_DATABASE=/tmp/dn-transfer.sqlite DN_HTTP_TEST=1 php tests/transfer_fixture.php
           php artisan dn:transfer-sqlite /tmp/dn-transfer.sqlite > /tmp/dn-transfer-manifest.json
           DN_HTTP_TEST=1 php tests/transfer_integration.php /tmp/dn-transfer.sqlite
+          dnbackup=$(mktemp -d)
+          DN_HTTP_TEST=1 php tests/backup_integration.php create "$dnbackup"
+          php artisan migrate:rollback --force
+          php artisan migrate --force
+          DN_HTTP_TEST=1 php tests/backup_integration.php restore "$dnbackup"
+          rm -rf "$dnbackup"
           php artisan migrate:rollback --force
           php artisan migrate --force
           php tests/smoke.php
@@ -270,6 +284,12 @@ jobs:
           DB_CONNECTION=sqlite DB_DATABASE=/tmp/dn-transfer.sqlite DN_HTTP_TEST=1 php tests/transfer_fixture.php
           php artisan dn:transfer-sqlite /tmp/dn-transfer.sqlite > /tmp/dn-transfer-manifest.json
           DN_HTTP_TEST=1 php tests/transfer_integration.php /tmp/dn-transfer.sqlite
+          dnbackup=$(mktemp -d)
+          DN_HTTP_TEST=1 php tests/backup_integration.php create "$dnbackup"
+          php artisan migrate:rollback --force
+          php artisan migrate --force
+          DN_HTTP_TEST=1 php tests/backup_integration.php restore "$dnbackup"
+          rm -rf "$dnbackup"
           php artisan migrate:rollback --force
           php artisan migrate --force
           php tests/smoke.php

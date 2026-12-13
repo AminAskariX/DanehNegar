@@ -104,6 +104,18 @@ final class InstanceBackup {
             return ['applied'=>$apply,'tables'=>$counts,'total_rows'=>array_sum($counts)];
         }catch(Throwable $e){DatabaseTransaction::rollback($db);throw $e;}
     }
+    /** CLI callers must also exclude the actual configured document root. */
+    public static function privatePath(string $path,array $publicRoots):string{
+        if($path===''||str_contains($path,"\0")||is_link($path))throw new RuntimeException('Invalid private path');
+        $parent=realpath(dirname($path));$name=basename($path);
+        if($parent===false||in_array($name,['','.','..'],true))throw new RuntimeException('Private directory must exist');
+        $full=$parent.DIRECTORY_SEPARATOR.$name;
+        foreach($publicRoots as $root){
+            $r=realpath($root);
+            if($r!==false&&($full===$r||str_starts_with($full,rtrim($r,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)))throw new RuntimeException('Public directory forbidden');
+        }
+        return $full;
+    }
     public static function readFile(string $path,int $limit=self::LIMIT+64):string{
         if(!is_file($path)||is_link($path)||!is_readable($path)||filesize($path)>$limit||((fileperms($path)&0077)!==0))throw new RuntimeException('Private readable file required');
         $v=file_get_contents($path,false,null,0,$limit+1);
