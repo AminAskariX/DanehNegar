@@ -49,6 +49,7 @@ jobs:
       - run: php server/tests/cafe_math.php
       - run: php server/tests/ingredient_units.php
       - run: php server/tests/release_preflight.php
+      - run: php server/tests/release_switch.php
   laravel-foundation:
     runs-on: ubuntu-24.04
     defaults:
