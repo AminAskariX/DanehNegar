@@ -129,3 +129,5 @@ The cPanel preview now includes an experimental token-protected web installer. S
 [Signed update preflight](docs/UPDATE-PREFLIGHT.md): Ed25519 signature, SHA-256, revision and ZIP checks; no automatic installation.
 
 [Private release staging](docs/UPDATE-STAGING.md): verified extraction, per-file inventory, pre-upgrade backup and append-only migration plan; no activation.
+
+[Offline migration rehearsal](docs/UPDATE-REHEARSAL.md): isolated SQLite restore, candidate migrations and exact historical row checks; no automatic activation.

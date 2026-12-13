@@ -52,6 +52,8 @@ jobs:
           from=$(printf 'a%.0s' {1..40})
           php server/deploy/sign_release.php sign "$stage" "$stage/secret" "$stage/public" "$from"
           php server/deploy/stage_fixture.php "$stage" "$stage/public" "$from"
+      - name: Rehearse signed migration on disposable SQLite copy
+        run: python3 server/deploy/test_rehearsal.py /tmp/danehnegar-cpanel-preview.zip
       - name: Verify split-root archive and runtime
         run: |
           set -eu
