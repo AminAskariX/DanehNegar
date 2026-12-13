@@ -117,3 +117,5 @@ Cafe Manager additionally supports atomic multi-item orders with grouped stock d
 [Menu versioning](docs/MENU-VERSIONING.md) and [sales reports](docs/CAFE-REPORTS.md): immutable revisions, retirement and historical Tehran-local sales aggregation.
 
 [Design system and dashboard](docs/DESIGN-SYSTEM.md): shared navigation and persistent theme, branch inventory overview and authorized sales summary.
+
+[Database compatibility](docs/MYSQL-DEPLOYMENT.md): SQLite default; full MySQL 8.4 and MariaDB 10.11 CI passed. [Experimental offline transfer](docs/SQLITE-TRANSFER.md) and [cPanel preview packaging](docs/CPANEL-PREVIEW.md). Production installer and stable release are not yet available.

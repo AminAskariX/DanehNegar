@@ -201,3 +201,5 @@ python tests/browser_smoke.py
 [نسخه‌بندی منو](docs/MENU-VERSIONING.md) و [گزارش فروش](docs/CAFE-REPORTS.md): حفظ تاریخچه قیمت، بایگانی، تجمیع فروش تاریخی و نمایش روزهای شمسی.
 
 [سیستم طراحی و داشبورد](docs/DESIGN-SYSTEM.md): ناوبری مشترک، تم روشن/تیره/سیستم، نمای شعبه و گزارش مدیریتی امروز.
+
+[پایگاه داده](docs/MYSQL-DEPLOYMENT.md): SQLite پیش‌فرض، آزمون کامل MySQL 8.4 و MariaDB 10.11 در CI؛ [انتقال آفلاین آزمایشی](docs/SQLITE-TRANSFER.md) و [بسته آزمایشی cPanel](docs/CPANEL-PREVIEW.md). هنوز نسخه تولیدی یا نصب‌کننده وب منتشر نشده است.
