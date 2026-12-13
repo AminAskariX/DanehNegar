@@ -112,6 +112,9 @@ with tempfile.TemporaryDirectory(prefix="dn-rehearsal-ci-") as tmp:
                 php(DEPLOY/"switch_fixture.php",baseline,work,public,backup,key,root/"switch-store")
                 from test_switch_http import run_switch_http
                 run_switch_http(DEPLOY,baseline,fresh/"candidate/tree",source,root,env)
+                if os.environ.get("DN_TEST_APACHE_IMAGE"):
+                    apache=root/"apache-case";apache.mkdir(mode=0o700)
+                    run_switch_http(DEPLOY,baseline,fresh/"candidate/tree",source,apache,env,os.environ["DN_TEST_APACHE_IMAGE"])
         else:
             assert not receipt.exists()
             # Prove the migration really ran on the disposable copy and was rejected.

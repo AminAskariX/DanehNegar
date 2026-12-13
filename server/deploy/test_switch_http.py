@@ -11,7 +11,7 @@ import time
 import urllib.request
 import urllib.error
 
-def run_switch_http(deploy, baseline, candidate, source, root, env):
+def run_switch_http(deploy, baseline, candidate, source, root, env, apache_image=None):
     store=root/"http-store";store.mkdir(mode=0o700)
     releases=store/"releases";releases.mkdir(mode=0o700)
     shared=store/"shared";shared.mkdir(mode=0o700)
@@ -40,8 +40,25 @@ def run_switch_http(deploy, baseline, candidate, source, root, env):
             with client.open(req,timeout=20) as r:return r.status,r.read(),r.headers
         except urllib.error.HTTPError as e:return e.code,e.read(),e.headers
     before=hashlib.sha256(source.read_bytes()).hexdigest()
+    container=None
+    if apache_image:
+        private=root/"gateway-private";private.mkdir(mode=0o700)
+        for name in ("InstanceBackup","ReleaseSwitch","ReleaseAssets","ReleaseRuntime","ReleaseGateway"):
+            shutil.copy2(deploy.parent/"src"/(name+".php"),private/(name+".php"))
+        shutil.copy2(deploy/"apache-preview/index.php",public/"index.php")
+        shutil.copy2(deploy/"apache-preview/.htaccess",public/".htaccess")
+        conf=root/"apache-site.conf"
+        conf.write_text(f'<VirtualHost *:80>\nDocumentRoot "{public}"\n<Directory "{public}">\nOptions FollowSymLinks\nAllowOverride All\nRequire all granted\n</Directory>\n</VirtualHost>\n')
+        container="dn-switch-"+str(port)
+        commandline=["docker","run","--rm","--name",container,"-p",f"127.0.0.1:{port}:80","-v",f"{root}:{root}","-v",f"{conf}:/etc/apache2/sites-enabled/000-default.conf:ro"]
+        # The same absolute DB path is mounted in the disposable container.
+        for k,v in env.items():
+            if k not in ("PATH","HOME","TMPDIR"):commandline.extend(["-e",k+"="+v])
+        commandline.extend([apache_image])
+    else:
+        commandline=["php","-S",f"127.0.0.1:{port}","-t",str(public),str(router)]
     with (root/"switch-http.log").open("wb") as log:
-        proc=subprocess.Popen(["php","-S",f"127.0.0.1:{port}","-t",str(public),str(router)],env=env,stdout=log,stderr=log)
+        proc=subprocess.Popen(commandline,env=os.environ.copy() if apache_image else env,stdout=log,stderr=log)
         try:
             for _ in range(60):
                 try:
@@ -85,8 +102,18 @@ def run_switch_http(deploy, baseline, candidate, source, root, env):
             for path in (rev_a+"/build/manifest.json",rev_a+"/assets/%2e%2e/index.php","/_dn_assets/"+"c"*40+"/assets/design.css",rev_a+"/login"):
                 assert request(path)[0]==404,path
             assert request("/up")[0]==200
-            assert request("/.env")[0]==404
+            assert request("/.env")[0] in (403,404)
+            if apache_image:
+                for path in ("/gateway-private/ReleaseGateway.php","/http-store/state.json","/operator.php","/.htaccess"):
+                    assert request(path)[0] in (403,404),path
             assert hashlib.sha256(source.read_bytes()).hexdigest()==before
-            print("PASS HTTP release switch, maintenance, abort, shared session and database")
+            print("PASS "+("Apache" if apache_image else "PHP loopback")+" release switch, maintenance, abort, shared session and database")
+        except Exception:
+            log.flush()
+            print((root/"switch-http.log").read_text(errors="replace")[-5000:])
+            raise
         finally:
-            proc.terminate();proc.wait(timeout=15)
+            if container:
+                subprocess.run(["docker","stop","-t","2",container],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
+            if proc.poll() is None:proc.terminate()
+            proc.wait(timeout=20)
