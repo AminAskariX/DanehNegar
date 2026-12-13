@@ -1,0 +1,67 @@
+name: cPanel deployment preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'docs/CPANEL-PREVIEW.md'
+      - '.github/workflows/cpanel-preview.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, pdo_mysql, mbstring, xml, curl, openssl
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: composer install --no-dev --no-interaction --prefer-dist --no-progress
+        working-directory: server/laravel
+      - run: npm install --no-audit --no-fund && npm run build
+        working-directory: server/laravel
+      - run: python3 server/deploy/package.py /tmp/danehnegar-cpanel-preview.zip
+      - name: Verify split-root archive and runtime
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          unzip -q /tmp/danehnegar-cpanel-preview.zip -d "$out"
+          app="$out/danehnegar-private/server/laravel"
+          pub="$out/public_html"
+          test ! -e "$app/.env"
+          test ! -e "$pub/vendor"
+          test ! -e "$pub/.env"
+          test ! -e "$pub/storage"
+          test -f "$app/vendor/autoload.php"
+          test -f "$pub/build/manifest.json"
+          cd "$app"
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
+          php -S 127.0.0.1:8098 -t "$pub" > /tmp/dn-preview.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8098/up && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8098/ | grep -q 'دانه‌نگار'
+          curl -fsS http://127.0.0.1:8098/login | grep -q 'ورود'
+          curl -fsS http://127.0.0.1:8098/assets/design.css >/dev/null
+          asset=$(python3 -c 'import json,sys; print(next(v["file"] for v in json.load(open(sys.argv[1])).values() if v.get("isEntry")))' "$pub/build/manifest.json")
+          curl -fsS "http://127.0.0.1:8098/build/$asset" >/dev/null
+          for path in /.env /vendor/autoload.php /storage/logs/laravel.log /danehnegar-private/server/laravel/.env; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8098$path")
+            test "$code" = 404 || test "$code" = 403
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: danehnegar-cpanel-preview
+          path: /tmp/danehnegar-cpanel-preview.zip
+          retention-days: 7
+          if-no-files-found: error
