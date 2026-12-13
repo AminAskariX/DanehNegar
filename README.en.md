@@ -40,6 +40,8 @@ DanehNegar is an independently developed Persian-first workspace for Iranian roa
 | [Device Hub](docs/DEVICE-HUB.md) | Scale simulator, CSV, live weight/flow and experimental read-only DN Scale v1 Web Bluetooth; no hardware validation |
 | [Workspace](docs/DESIGN-SYSTEM.md) | Branch dashboard, roles, shared navigation and persistent themes |
 
+[Artisan integration](docs/ARTISAN-INTEGRATION.md): JSON roast profile import and explicit attachment to an existing batch.
+
 ## Architecture
 
 Laravel 13, Vue 3, Inertia 3, TypeScript and Vite coexist with the earlier Blade/ES module inventory screens. The server stores integer milligrams and rials, thousandths of millilitres, and whole counts. It validates authorization, transaction boundaries, stock conservation and idempotent operations. Sales revenue is not proof of payment; estimated contribution is not net profit.
