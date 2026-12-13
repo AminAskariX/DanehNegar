@@ -54,3 +54,17 @@ Artisan::command('dn:staff {organization} {branch} {email} {name} {role}',functi
     }catch(Throwable $e){ServiceTransaction::rollback($connection);throw $e;}
     $this->info('Staff provisioned: '.$id);return 0;
 })->purpose('Provision a new staff account locally without changing existing users');
+
+
+Artisan::command('dn:transfer-sqlite {backup} {--apply : Copy into empty offline destination}',function(){
+    if(!config('danehnegar.experimental_mysql')){$this->error('Experimental MySQL opt-in required');return 1;}
+    try{
+        $r=\DanehNegar\Domain\SqliteTransfer::run((string)$this->argument('backup'),DB::connection()->getPdo(),!$this->option('apply'));
+        $this->line(json_encode($r,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE));
+        return 0;
+    }catch(Throwable $e){
+        // Do not expose SQL bindings (password hashes or private receipt contents).
+        $this->error($e instanceof \PDOException?'Database rejected transfer; destination transaction rolled back.':$e->getMessage());
+        return 1;
+    }
+})->purpose('Verify or transfer a consistent offline SQLite backup into a fresh MySQL/MariaDB database');
