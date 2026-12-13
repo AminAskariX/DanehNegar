@@ -12,6 +12,19 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-24.04
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-only
+          MARIADB_DATABASE: dn_install
+          MARIADB_USER: dn_install
+          MARIADB_PASSWORD: ci-install-db-123456
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=10s --health-timeout=5s --health-retries=12
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -59,6 +72,19 @@ jobs:
             code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8098$path")
             test "$code" = 404 || test "$code" = 403
           done
+      - name: Install fresh package using HTTP fixture on loopback
+        env:
+          DN_TEST_PORT: ${{ job.services.mariadb.ports[3306] }}
+          DN_TEST_DB_PASSWORD: ci-install-db-123456
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          unzip -q /tmp/danehnegar-cpanel-preview.zip -d "$out"
+          DN_INSTALLER_CI=1 php -S 127.0.0.1:8098 -t "$out/public_html" > /tmp/dn-install.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -s http://127.0.0.1:8098/install.php >/dev/null && break; sleep 1; done
+          python3 server/deploy/test_installer.py "$out"
       - uses: actions/upload-artifact@v4
         with:
           name: danehnegar-cpanel-preview

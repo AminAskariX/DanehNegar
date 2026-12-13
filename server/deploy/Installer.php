@@ -35,7 +35,7 @@ function field(string $key):string{
     return $v;
 }
 function privateFile(string $path,string $content):void{
-    $f=fopen($path,'x');
+    $mask=umask(0077);try{$f=fopen($path,'x');}finally{umask($mask);}
     if($f===false)throw new RuntimeException('Cannot create private file');
     try{if(!chmod($path,0600)||fwrite($f,$content)!==strlen($content)||!fflush($f))throw new RuntimeException('Cannot write private file');}finally{fclose($f);}
 }
@@ -58,6 +58,7 @@ if($method==='GET'){
         if(!preg_match('/\Ahttps:\/\/[A-Za-z0-9.-]+(?::[0-9]{1,5})?\z/',$url)&&!($ci&&$url==='http://127.0.0.1:8098'))throw new InvalidArgumentException('نشانی اصلی HTTPS بدون مسیر وارد شود.');
         if(!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($email)>254||$name===''||mb_strlen($name)>200||$orgName===''||mb_strlen($orgName)>200||
            strlen($password)<12||strlen($password)>72||str_contains($password,"\0")||$password!==field('confirm'))throw new InvalidArgumentException('مشخصات مالک یا تأیید رمز نامعتبر است.');
+        $port=(string)(int)$port;
     }catch(InvalidArgumentException $e){http_response_code(422);$message=$e->getMessage();}
     if($message===''){
         $lock=fopen($base.'/install.lock','c');
