@@ -21,7 +21,7 @@ async function connectBluetooth(){
   const next=new BluetoothScale(port);adapter=next;let started=false;
   await next.start(s=>{
     if(generation!==connectionGeneration)return;
-    if(!started){started=true;capture=new ScaleCapture('bluetooth');rows.value=[];source.value='bluetooth';imported.value=false;mode.value='recording';running.value=true;connecting.value=false;}
+    if(!started){started=true;notice.value='';capture=new ScaleCapture('bluetooth');rows.value=[];source.value='bluetooth';imported.value=false;mode.value='recording';running.value=true;connecting.value=false;}
     accept(s);
   },e=>{if(generation===connectionGeneration)failure(e);},()=>{if(generation===connectionGeneration&&!started)notice.value='متصل؛ در انتظار اولین نمونه وزن.';});
 }
