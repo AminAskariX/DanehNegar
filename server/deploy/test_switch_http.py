@@ -59,7 +59,9 @@ def run_switch_http(deploy, baseline, candidate, source, root, env):
             code,body,_=request("/api/v1/workspaces",headers={"Accept":"application/json"})
             assert code==200
             old=json.loads(body)
-            code,assets,_=request("/assets/design.css");assert code==200
+            code,assets,asset_headers=request("/assets/design.css");assert code==200 and asset_headers["Cache-Control"]=="no-store" and asset_headers["X-Content-Type-Options"]=="nosniff"
+            for path in ("/build/manifest.json","/assets/.env","/assets/%2e%2e/index.php","/assets/%64esign.css","/assets/missing.css","/build/assets/../../index.php"):
+                assert request(path)[0]==404,path
             command("begin")
             assert request("/")[0]==503 and request("/assets/design.css")[0]==503
             command("abort")
@@ -70,7 +72,7 @@ def run_switch_http(deploy, baseline, candidate, source, root, env):
             code,body,head=request("/api/v1/workspaces",headers={"Accept":"application/json"})
             assert code==200 and head["X-DN-Fixture-Revision"]=="b"*40 and json.loads(body)==old
             code,newassets,head=request("/assets/design.css")
-            assert code==200 and newassets==assets and head["X-DN-Fixture-Revision"]=="b"*40
+            assert code==200 and newassets==assets+b"\n/* release-b-fixture */\n" and head["X-DN-Fixture-Revision"]=="b"*40
             assert request("/up")[0]==200
             assert request("/.env")[0]==404
             assert hashlib.sha256(source.read_bytes()).hexdigest()==before

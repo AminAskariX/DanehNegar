@@ -26,12 +26,14 @@ def php(*args, cwd=ROOT, env=None, ok=True):
     assert (r.returncode==0)==ok,(r.returncode,r.stdout[-1000:],r.stderr[-1000:])
     return r
 
-def rewrite(dest, revision, migration=None):
+def rewrite(dest, revision, migration=None, distinct_assets=False):
     with zipfile.ZipFile(package) as src,zipfile.ZipFile(dest,"w",compression=zipfile.ZIP_DEFLATED) as out:
         for i in src.infolist():
             data=src.read(i)
             if i.filename==PREFIX+"build-info.json":
                 data=json.dumps({"revision":revision,"channel":"preview"}).encode()
+            if distinct_assets and i.filename=="public_html/assets/design.css":
+                data+=b"\n/* release-b-fixture */\n"
             out.writestr(i,data)
         if migration is not None:
             out.writestr(PREFIX+"database/migrations/"+MIGRATION,migration)
@@ -85,7 +87,7 @@ with tempfile.TemporaryDirectory(prefix="dn-rehearsal-ci-") as tmp:
     php(DEPLOY/"sign_release.php","keygen",secret,public)
     for name,migration,ok in (("positive",good,True),("destructive",bad,False),("schema-loss",bad_schema,False),("code-only",None,True)):
         stage=root/name;stage.mkdir(mode=0o700)
-        rewrite(stage/"package.zip",TO,migration)
+        rewrite(stage/"package.zip",TO,migration,distinct_assets=(name=="code-only"))
         php(DEPLOY/"sign_release.php","sign",stage,secret,public,FROM)
         work=root/(name+"-work")
         php(DEPLOY/"rehearse_release.php","--isolated",baseline,stage,public,backup,key,work,ok=ok)

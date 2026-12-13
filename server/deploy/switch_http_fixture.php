@@ -4,23 +4,14 @@ declare(strict_types=1);
 if(getenv('DN_SWITCH_HTTP_TEST')!=='1'||!in_array(PHP_SAPI,['cli','cli-server'],true)){http_response_code(404);exit(1);}
 require __DIR__.'/../src/InstanceBackup.php';
 require __DIR__.'/../src/ReleaseSwitch.php';
+require __DIR__.'/../src/ReleaseAssets.php';
+require __DIR__.'/../src/ReleaseRuntime.php';
 use DanehNegar\Domain\ReleaseSwitch;
 $root=getenv('DN_SWITCH_STORE');
 if(!is_string($root)||!is_dir($root))throw new RuntimeException('Fixture store required');
 $s=new ReleaseSwitch($root);
 function application(string $release,string $root):\Illuminate\Foundation\Application{
-    $base=$release.'/tree/danehnegar-private/server/laravel';
-    $pub=$release.'/tree/public_html';
-    if(is_file($base.'/.env')||is_file($base.'/bootstrap/cache/config.php'))throw new RuntimeException('Unexpected local config');
-    $views=$root.'/shared/views/'.basename($release);
-    if(!is_dir($views)&&!mkdir($views,0700,true))throw new RuntimeException('Compiled views unavailable');
-    $_ENV['VIEW_COMPILED_PATH']=$views;$_SERVER['VIEW_COMPILED_PATH']=$views;
-    require $base.'/vendor/autoload.php';
-    $app=require $base.'/bootstrap/app.php';
-    $app->useEnvironmentPath($root.'/shared');
-    $app->useStoragePath($root.'/shared/storage');
-    $app->usePublicPath($pub);
-    return $app;
+    return \DanehNegar\Domain\ReleaseRuntime::boot($release,$root);
 }
 if(PHP_SAPI==='cli'){
     $state=$argv[1]==='init'?$s->initialize(str_repeat('a',40)):$s->status();
@@ -46,14 +37,15 @@ if(!in_array($_SERVER['REMOTE_ADDR']??'',['127.0.0.1','::1'],true)){http_respons
 try{
     $s->serve(function($release,$state)use($root){
         header('X-DN-Fixture-Revision: '.$state['active']);
-        $path=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH);
-        if(is_string($path)&&preg_match('~\A/(?:assets|build)/[A-Za-z0-9_./-]+\z~',$path)){
-            $public=$release.'/tree/public_html';$target=realpath($public.$path);
-            $types=['css'=>'text/css','js'=>'text/javascript','mjs'=>'text/javascript','svg'=>'image/svg+xml','png'=>'image/png','woff2'=>'font/woff2'];
-            $type=$types[pathinfo($path,PATHINFO_EXTENSION)]??null;
-            if(!$target||!str_starts_with($target,$public.'/')||!is_file($target)||!$type||!in_array($_SERVER['REQUEST_METHOD'],['GET','HEAD'],true)){http_response_code(404);return;}
-            header('Content-Type: '.$type);header('Cache-Control: no-store');
-            if($_SERVER['REQUEST_METHOD']==='GET')readfile($target);
+        try{
+            $asset=\DanehNegar\Domain\ReleaseAssets::resolve($release.'/tree/public_html',$_SERVER['REQUEST_URI']??'/',$_SERVER['REQUEST_METHOD']??'GET');
+        }catch(RuntimeException $e){http_response_code(404);header('Cache-Control: no-store');return;}
+        if($asset!==null){
+            header('Content-Type: '.$asset['type']);
+            header('X-Content-Type-Options: nosniff');
+            header('Cache-Control: no-store');
+            header('Content-Length: '.$asset['size']);
+            if(!$asset['head'])readfile($asset['path']);
             return;
         }
         $app=application($release,$root);$app->handleRequest(\Illuminate\Http\Request::capture());
