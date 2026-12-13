@@ -112,6 +112,7 @@ jobs:
           python3 tests/cafe_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/stock_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/dashboard_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/device_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
   mysql-core:
     runs-on: ubuntu-24.04
     services:
@@ -230,6 +231,7 @@ jobs:
           python3 tests/cafe_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/stock_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/dashboard_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/device_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
   laravel-mariadb-experimental:
     runs-on: ubuntu-24.04
     services:
@@ -319,3 +321,4 @@ jobs:
           python3 tests/cafe_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/stock_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
           python3 tests/dashboard_browser.py || { cat /tmp/dn-laravel.log; exit 1; }
+          python3 tests/device_browser.py || { cat /tmp/dn-laravel.log; exit 1; }

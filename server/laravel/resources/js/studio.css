@@ -20,3 +20,5 @@
 .cart-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.cart-controls button{min-width:36px}
 
 .studio{padding-top:12px}.studio>header{font-size:12px;color:var(--muted);padding-bottom:8px}.studio>h1{margin-top:12px}.studio .panel{border-radius:var(--dn-radius,14px);margin-bottom:14px}.studio input[type=checkbox]{width:auto}.studio label:has(>input[type=checkbox]){display:flex;align-items:center;gap:8px}.studio button{min-height:40px}.studio progress{width:100%;accent-color:var(--accent)}
+
+.dn-device-source{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.dn-device-status{border:1px solid var(--line);border-radius:8px;padding:4px 12px}.dn-device-chart{display:block;width:100%;height:auto;max-height:240px;margin:12px 0}.dn-device-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.dn-device-actions button{min-width:0}
