@@ -66,9 +66,10 @@
 ```mermaid
 flowchart LR
     A["Green coffee"] --> B["Inventory"]
-    B --> C["Roast Studio"]
+    B --> R["Record roast production"]
+    R --> E["Roasted lots"]
+    R --> C["Roast Studio"]
     D["Artisan JSON / CSV"] --> C
-    C --> E["Roasted lots"]
     E --> F["Blend & Brew"]
     E --> G["Cafe orders"]
     H["Ingredients"] --> G
@@ -85,7 +86,7 @@ flowchart LR
 
 </div>
 
-<img src="docs/assets/device-artisan.svg" width="100%" alt="Artisan export workflow and Device Hub scale capture illustration">
+<img src="docs/assets/device-artisan.svg" width="100%" alt="Artisan profile exchange illustration">
 
 ```mermaid
 flowchart LR

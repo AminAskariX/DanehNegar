@@ -54,9 +54,10 @@ This is a development preview for evaluation. A stable release is not available 
 ```mermaid
 flowchart LR
     A["Green coffee"] --> B["Inventory"]
-    B --> C["Roast Studio"]
+    B --> R["Record roast production"]
+    R --> E["Roasted lots"]
+    R --> C["Roast Studio"]
     D["Artisan JSON / CSV"] --> C
-    C --> E["Roasted lots"]
     E --> F["Blend & Brew"]
     E --> G["Cafe orders"]
     H["Ingredients"] --> G
@@ -69,7 +70,7 @@ Recorded sales do not verify payment; estimated contribution is not net accounti
 
 ## Artisan integration
 
-<img src="docs/assets/device-artisan.svg" width="100%" alt="Artisan export workflow and Device Hub illustration">
+<img src="docs/assets/device-artisan.svg" width="100%" alt="Artisan profile exchange illustration">
 
 ```mermaid
 flowchart LR
