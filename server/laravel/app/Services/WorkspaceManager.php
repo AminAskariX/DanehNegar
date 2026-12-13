@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
+use DanehNegar\Domain\DatabaseTransaction;
 
 final class WorkspaceManager
 {
@@ -13,15 +14,15 @@ final class WorkspaceManager
     private function scoped(string $actor,string $organization,bool $write,callable $fn):mixed
     {
         $pdo=DB::connection()->getPdo();
-        $pdo->exec($write?'BEGIN IMMEDIATE':'BEGIN');
+        DatabaseTransaction::configure($pdo);DatabaseTransaction::begin($pdo,$write,$organization);
         try {
             $owner=DB::table('members')->where('organization_id',$organization)
                 ->where('user_id',$actor)->where('role','owner')->whereNull('branch_id')->where('active',1)->exists();
             if(!$owner)throw new HttpException(403,'دسترسی مدیریت سازمان مجاز نیست.');
             $result=$fn();
-            $pdo->exec('COMMIT');
+            DatabaseTransaction::commit($pdo);
             return $result;
-        }catch(Throwable $e){$pdo->exec('ROLLBACK');throw $e;}
+        }catch(Throwable $e){DatabaseTransaction::rollback($pdo);throw $e;}
     }
     private function audit(string $actor,string $org,string $action,array $details):void
     {

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 use App\Models\User;
+use DanehNegar\Domain\DatabaseTransaction;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -43,10 +44,13 @@ Artisan::command('dn:staff {organization} {branch} {email} {name} {role}',functi
     if(User::where('email',$email)->exists()){$this->error('Account exists; no changes made');return 1;}
     if(!DB::table('branches')->where('organization_id',$org)->where('id',$branch)->exists()){$this->error('Branch not found');return 1;}
     $id=(string)Str::uuid();
-    DB::transaction(function()use($id,$org,$branch,$email,$name,$role,$password){
+    $pdo=DB::connection()->getPdo();DatabaseTransaction::configure($pdo);DatabaseTransaction::begin($pdo,true,$org);
+    try{
+        if(!DB::table('branches')->where('organization_id',$org)->where('id',$branch)->exists())throw new RuntimeException('Branch not found');
         User::create(['id'=>$id,'email'=>$email,'name'=>$name,'password'=>Hash::make($password)]);
         DB::table('members')->insert(['organization_id'=>$org,'user_id'=>$id,'branch_id'=>$branch,'role'=>$role,'active'=>1]);
         DB::table('workspace_audit')->insert(['organization_id'=>$org,'actor_id'=>'local-console','action'=>'member.provision','details'=>json_encode(['user_id'=>$id,'branch_id'=>$branch,'role'=>$role],JSON_THROW_ON_ERROR),'created_at'=>now('UTC')]);
-    });
+        DatabaseTransaction::commit($pdo);
+    }catch(Throwable $e){DatabaseTransaction::rollback($pdo);throw $e;}
     $this->info('Staff provisioned: '.$id);return 0;
 })->purpose('Provision a new staff account locally without changing existing users');
