@@ -1,0 +1,21 @@
+<?php
+declare(strict_types=1);
+if(getenv('DN_HTTP_TEST')!=='1')throw new RuntimeException('Fixture only');
+require __DIR__.'/../vendor/autoload.php';
+$app=require __DIR__.'/../bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+use Illuminate\Support\Facades\DB;
+use DanehNegar\Domain\SqliteInventory;
+use App\Services\CafeManager;
+use App\Services\WorkspaceManager;
+if(DB::connection()->getDriverName()!=='sqlite')throw new RuntimeException('SQLite fixture required');
+$s=new SqliteInventory(DB::connection()->getPdo());
+$s->execute('other','b','main','transfer-coffee','receive',['name'=>'قهوه ایران','kind'=>'roasted','quantity_mg'=>100000,'value_rial'=>1000000]);
+$c=new CafeManager();
+$c->ingredient('other','b','main','milk','شیر','ml');
+$c->receiveIngredient('other','b','main','purchase','milk',1000000,500000);
+$c->create('other','b','main','latte',['name'=>'لاته','lot_id'=>'transfer-coffee','dose_mg'=>18000,'price_rial'=>1000000,'extra_rial'=>0],[['ingredient_id'=>'milk','quantity'=>200000]]);
+$s->cafeOrder('other','b','main','sale',[['menu_id'=>'latte','cups'=>2]]);
+$c->wasteIngredient('other','b','main','waste','milk',100000,'spill','ریزش شیر');
+(new WorkspaceManager())->rename('other','b','کافه دانه‌نگار');
+echo "PASS SQLite source fixture\n";

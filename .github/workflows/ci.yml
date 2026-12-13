@@ -161,7 +161,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: pdo_mysql, mbstring, xml, curl, openssl
+          extensions: pdo_mysql, pdo_sqlite, mbstring, xml, curl, openssl
           tools: composer:v2
           coverage: none
       # License is not yet selected; Composer's metadata warning is nonfatal.
@@ -181,6 +181,12 @@ jobs:
           php artisan migrate --force
           php tests/smoke.php
           php tests/service_transaction.php
+          touch /tmp/dn-transfer.sqlite
+          DB_CONNECTION=sqlite DB_DATABASE=/tmp/dn-transfer.sqlite php artisan migrate --force
+          DB_CONNECTION=sqlite DB_DATABASE=/tmp/dn-transfer.sqlite DN_HTTP_TEST=1 php tests/seed_http.php
+          DB_CONNECTION=sqlite DB_DATABASE=/tmp/dn-transfer.sqlite DN_HTTP_TEST=1 php tests/transfer_fixture.php
+          php artisan dn:transfer-sqlite /tmp/dn-transfer.sqlite > /tmp/dn-transfer-manifest.json
+          DN_HTTP_TEST=1 php tests/transfer_integration.php /tmp/dn-transfer.sqlite
           php artisan migrate:rollback --force
           php artisan migrate --force
           php tests/smoke.php
@@ -238,7 +244,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: pdo_mysql, mbstring, xml, curl, openssl
+          extensions: pdo_mysql, pdo_sqlite, mbstring, xml, curl, openssl
           tools: composer:v2
           coverage: none
       # License is not yet selected; Composer's metadata warning is nonfatal.
@@ -258,6 +264,12 @@ jobs:
           php artisan migrate --force
           php tests/smoke.php
           php tests/service_transaction.php
+          touch /tmp/dn-transfer.sqlite
+          DB_CONNECTION=sqlite DB_DATABASE=/tmp/dn-transfer.sqlite php artisan migrate --force
+          DB_CONNECTION=sqlite DB_DATABASE=/tmp/dn-transfer.sqlite DN_HTTP_TEST=1 php tests/seed_http.php
+          DB_CONNECTION=sqlite DB_DATABASE=/tmp/dn-transfer.sqlite DN_HTTP_TEST=1 php tests/transfer_fixture.php
+          php artisan dn:transfer-sqlite /tmp/dn-transfer.sqlite > /tmp/dn-transfer-manifest.json
+          DN_HTTP_TEST=1 php tests/transfer_integration.php /tmp/dn-transfer.sqlite
           php artisan migrate:rollback --force
           php artisan migrate --force
           php tests/smoke.php
