@@ -6,9 +6,10 @@ use PDO;
 use RuntimeException;
 use InvalidArgumentException;
 use Throwable;
+require_once __DIR__.'/DatabaseTransaction.php';
 
 /**
- * SQLite reference adapter, not an HTTP API. The caller supplies the identity
+ * Inventory adapter (SQLite; experimental MySQL core), not an HTTP API. The caller supplies the identity
  * of an authenticated user, never a user id copied from an untrusted request.
  * All quantities are integer milligrams; all costs integer rials.
  */
@@ -16,15 +17,7 @@ final class SqliteInventory
 {
     public function __construct(private PDO $db)
     {
-        if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'sqlite') {
-            throw new InvalidArgumentException('SQLite connection required');
-        }
-        $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $db->exec('PRAGMA foreign_keys=ON');
-        if ((int)$db->query('PRAGMA foreign_keys')->fetchColumn() !== 1) {
-            throw new RuntimeException('Foreign keys required');
-        }
-        $db->exec('PRAGMA busy_timeout=5000');
+        DatabaseTransaction::configure($db);
     }
 
     private function query(string $sql, array $params = []): \PDOStatement
@@ -86,29 +79,29 @@ final class SqliteInventory
     public function operationStatus(string $user,string $org,string $branch,string $op):array
     {
         foreach([$user,$org,$branch,$op] as $v)self::id($v);
-        $this->db->exec('BEGIN');
+        DatabaseTransaction::begin($this->db,false,$org);
         try {
             $this->authorize($user,$org,$branch,'read');
             $row=$this->query('SELECT action,recorded_at,result_json FROM operations WHERE organization_id=? AND branch_id=? AND id=? AND actor_id=?',[$org,$branch,$op,$user])->fetch(PDO::FETCH_ASSOC);
             if(!$row)throw new RuntimeException('Operation not found');
             $result=['id'=>$op,'action'=>$row['action'],'recorded_at'=>$row['recorded_at'],'result'=>json_decode($row['result_json'],true,512,JSON_THROW_ON_ERROR)];
-            $this->db->exec('COMMIT');
+            DatabaseTransaction::commit($this->db);
             return $result;
-        }catch(Throwable $e){$this->db->exec('ROLLBACK');throw $e;}
+        }catch(Throwable $e){DatabaseTransaction::rollback($this->db);throw $e;}
     }
 
     public function listLots(string $user,string $org,string $branch): array
     {
         foreach ([$user,$org,$branch] as $v) self::id($v);
         // Membership and data must be evaluated against the same snapshot.
-        $this->db->exec('BEGIN');
+        DatabaseTransaction::begin($this->db,false,$org);
         try {
             $this->authorize($user,$org,$branch,'read');
             $rows=$this->query('SELECT id,name,kind,quantity_mg,value_rial FROM lots WHERE organization_id=? AND branch_id=? ORDER BY id',[$org,$branch])->fetchAll(PDO::FETCH_ASSOC);
-            $this->db->exec('COMMIT');
+            DatabaseTransaction::commit($this->db);
             return $rows;
         } catch (Throwable $e) {
-            $this->db->exec('ROLLBACK');
+            DatabaseTransaction::rollback($this->db);
             throw $e;
         }
     }
@@ -126,14 +119,14 @@ final class SqliteInventory
         $p=$this->normalize($action,$payload);
         $hash=hash('sha256',json_encode([$action,$p],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE));
         // Reserve the writer lock before checking membership, replay, and stock.
-        $this->db->exec('BEGIN IMMEDIATE');
+        DatabaseTransaction::begin($this->db,true,$org);
         try {
             $this->authorize($user,$org,$branch,$action);
             $previous=$this->query('SELECT actor_id,request_hash,result_json FROM operations WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$op])->fetch(PDO::FETCH_ASSOC);
             if ($previous) {
                 if ($previous['actor_id']!==$user || !hash_equals($previous['request_hash'],$hash)) throw new RuntimeException('Operation id conflict');
                 $result=json_decode($previous['result_json'],true,512,JSON_THROW_ON_ERROR);
-                $this->db->exec('COMMIT');
+                DatabaseTransaction::commit($this->db);
                 return $result;
             }
             $this->query('INSERT INTO operations VALUES (?,?,?,?,?,?,?,?)',[$org,$branch,$op,$user,$action,$hash,gmdate('Y-m-d\TH:i:s\Z'),'{}']);
@@ -144,10 +137,10 @@ final class SqliteInventory
                 'brew','waste'=>['lot'=>$p['lot'],'quantity_mg'=>$p['quantity_mg'],'value_rial'=>$this->consume($org,$branch,$op,$p['lot'],$p['quantity_mg'],$action==='brew'?'roasted':null)]
             };
             $this->query('UPDATE operations SET result_json=? WHERE organization_id=? AND branch_id=? AND id=?',[json_encode($result,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),$org,$branch,$op]);
-            $this->db->exec('COMMIT');
+            DatabaseTransaction::commit($this->db);
             return $result;
         } catch (Throwable $e) {
-            $this->db->exec('ROLLBACK');
+            DatabaseTransaction::rollback($this->db);
             throw $e;
         }
     }
@@ -157,14 +150,14 @@ final class SqliteInventory
     {
         foreach([$user,$org,$branch,$id,$menuId] as $v)self::id($v);
         CafeMath::multiply(1,$cups);
-        $this->db->exec('BEGIN IMMEDIATE');
+        DatabaseTransaction::begin($this->db,true,$org);
         try{
             $this->authorize($user,$org,$branch,'brew');
             $old=$this->query('SELECT actor_id,menu_id,cups,result_json FROM cafe_sales WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$id])->fetch(PDO::FETCH_ASSOC);
             if($old){
                 if($old['actor_id']!==$user||$old['menu_id']!==$menuId||(int)$old['cups']!==$cups)throw new RuntimeException('Operation id conflict');
                 $r=json_decode($old['result_json'],true,512,JSON_THROW_ON_ERROR);
-                $this->db->exec('COMMIT');return $r;
+                DatabaseTransaction::commit($this->db);return $r;
             }
             if($this->query('SELECT 1 FROM operations WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$id])->fetchColumn())throw new RuntimeException('Operation id conflict');
             $menu=$this->query('SELECT * FROM cafe_menu WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$menuId])->fetch(PDO::FETCH_ASSOC);
@@ -180,8 +173,8 @@ final class SqliteInventory
             $json=json_encode($r,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
             $this->query('UPDATE operations SET result_json=? WHERE organization_id=? AND branch_id=? AND id=?',[$json,$org,$branch,$id]);
             $this->query('INSERT INTO cafe_sales VALUES (?,?,?,?,?,?,?,?)',[$org,$branch,$id,$menuId,$user,$cups,$json,$at]);
-            $this->db->exec('COMMIT');return $r;
-        }catch(Throwable $e){$this->db->exec('ROLLBACK');throw $e;}
+            DatabaseTransaction::commit($this->db);return $r;
+        }catch(Throwable $e){DatabaseTransaction::rollback($this->db);throw $e;}
     }
 
     /** One order, one movement per distinct coffee lot. Legacy single-item receipts remain unchanged. */
@@ -200,13 +193,13 @@ final class SqliteInventory
         $items=array_map(fn($i)=>['menu_id'=>$i['menu_id'],'cups'=>$i['cups']],$items);
         usort($items,fn($a,$b)=>strcmp($a['menu_id'],$b['menu_id']));
         $hash=hash('sha256',json_encode(['cafe_order',$items],JSON_THROW_ON_ERROR));
-        $this->db->exec('BEGIN IMMEDIATE');
+        DatabaseTransaction::begin($this->db,true,$org);
         try {
             $this->authorize($user,$org,$branch,'brew');
             $old=$this->query('SELECT actor_id,request_hash,result_json FROM cafe_orders WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$id])->fetch(PDO::FETCH_ASSOC);
             if($old){
                 if($old['actor_id']!==$user||!hash_equals($old['request_hash'],$hash))throw new RuntimeException('Operation id conflict');
-                $r=json_decode($old['result_json'],true,512,JSON_THROW_ON_ERROR);$this->db->exec('COMMIT');return $r;
+                $r=json_decode($old['result_json'],true,512,JSON_THROW_ON_ERROR);DatabaseTransaction::commit($this->db);return $r;
             }
             if($this->query('SELECT 1 FROM operations WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$id])->fetchColumn())throw new RuntimeException('Operation id conflict');
             $lines=[];$groups=[];$ingredientGroups=[];$revenue=0;$other=0;$quantity=0;
@@ -267,8 +260,8 @@ final class SqliteInventory
             $this->query('UPDATE operations SET result_json=? WHERE organization_id=? AND branch_id=? AND id=?',[$json,$org,$branch,$id]);
             $this->query('INSERT INTO cafe_orders VALUES (?,?,?,?,?,?,?)',[$org,$branch,$id,$user,$hash,$json,$at]);
             foreach($ingredientGroups as $k=>$q)$this->query('INSERT INTO ingredient_consumption VALUES (?,?,?,?,?,?)',[$org,$branch,$id,(string)$k,$q,$ingredientCosts[$k]]);
-            $this->db->exec('COMMIT');return $r;
-        }catch(Throwable $e){$this->db->exec('ROLLBACK');throw $e;}
+            DatabaseTransaction::commit($this->db);return $r;
+        }catch(Throwable $e){DatabaseTransaction::rollback($this->db);throw $e;}
     }
 
     private function normalize(string $action,array $p): array
