@@ -17,6 +17,7 @@ Route::get('/login',static fn()=>view('login'))->name('login');
 Route::get('/session',[SessionController::class,'token'])->middleware('throttle:dn-session');
 Route::post('/login',[SessionController::class,'login'])->middleware(['guest','throttle:dn-login']);
 Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
+    Route::get('/dashboard',static fn()=>\Inertia\Inertia::render('Dashboard',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'cafeUrl'=>route('cafe')]))->name('dashboard');
     Route::get('/studio/roast',static fn()=>\Inertia\Inertia::render('RoastStudio',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token()]))->name('studio.roast');
     Route::get('/studio/brew',static fn()=>\Inertia\Inertia::render('BrewStudio',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token(),'actorId'=>(string)auth()->id()]))->name('studio.brew');
     Route::get('/lab/sensory',static fn()=>\Inertia\Inertia::render('SensoryLab',['workspaceUrl'=>route('workspace'),'apiBase'=>url('/api/v1/workspaces'),'csrfToken'=>csrf_token()]))->name('lab.sensory');

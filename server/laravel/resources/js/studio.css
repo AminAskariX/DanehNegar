@@ -18,3 +18,5 @@
 .cafe-form{border:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cafe-form .wide{grid-column:1/-1}.studio .brew-results strong{overflow-wrap:anywhere}
 
 .cart-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.cart-controls button{min-width:36px}
+
+.studio{padding-top:12px}.studio>header{font-size:12px;color:var(--muted);padding-bottom:8px}.studio>h1{margin-top:12px}.studio .panel{border-radius:var(--dn-radius,14px);margin-bottom:14px}.studio input[type=checkbox]{width:auto}.studio label:has(>input[type=checkbox]){display:flex;align-items:center;gap:8px}.studio button{min-height:40px}.studio progress{width:100%;accent-color:var(--accent)}

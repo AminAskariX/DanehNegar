@@ -1,0 +1,1 @@
+<div class="dn-theme"><label for="dn-theme-select">ظاهر</label><select id="dn-theme-select" data-dn-theme aria-label="تم نمایش"><option value="system">سیستم</option><option value="light">روشن</option><option value="dark">تیره</option></select></div>

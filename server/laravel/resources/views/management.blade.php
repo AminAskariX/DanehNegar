@@ -1,4 +1,4 @@
-<!doctype html><html lang="fa-IR" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>مدیریت سازمان | دانه‌نگار</title><link rel="stylesheet" href="{{ asset('assets/workspace.css') }}"></head><body>
+<!doctype html><html lang="fa-IR" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>مدیریت سازمان | دانه‌نگار</title><link rel="stylesheet" href="{{ asset('assets/workspace.css') }}"><link rel="stylesheet" href="{{ asset('assets/design.css') }}"><script src="{{ asset('assets/theme.js') }}"></script></head><body>@include('partials.navigation')
 <main id="dn-management" data-csrf="{{ csrf_token() }}">
 <header><a href="{{ route('workspace') }}">بازگشت به فضای کار</a><span>مدیریت سازمان</span></header>
 <h1>{{ $data['organization']->name ?: $data['organization']->id }}</h1><p id="management-status" role="status" aria-live="polite"></p>
