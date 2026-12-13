@@ -30,6 +30,19 @@ function requireCleanApp(string $app):void{
     ensure(is_file($app.'/artisan')&&is_file($app.'/vendor/autoload.php')&&is_dir($app.'/database/migrations'),'Complete disposable app required');
     ensure(!file_exists($app.'/.env')&&!file_exists($app.'/.env.testing')&&!file_exists($app.'/bootstrap/cache/config.php')&&!file_exists($app.'/bootstrap/cache/rehearsal-config.php'),'Live or cached environment forbidden');
 }
+function schemaObjects(PDO $db):array{
+    $out=[];
+    foreach($db->query("SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name")->fetchAll(PDO::FETCH_ASSOC) as $row){
+        $out[$row['type'].':'.$row['name']]=$row;
+    }
+    return $out;
+}
+function checkOldSchema(PDO $db,array $before):void{
+    $after=schemaObjects($db);
+    foreach($before as $id=>$row)ensure(isset($after[$id])&&$after[$id]===$row,'Historical schema object changed');
+    $historical=array_column(array_filter($before,fn($r)=>$r['type']==='table'),'name');
+    foreach(array_diff_key($after,$before) as $row)ensure($row['type']!=='trigger'||!in_array($row['tbl_name'],$historical,true),'New trigger on historical table');
+}
 function checkOldRows(PDO $db,array $data):array{
     $counts=[];$budget=8388608;
     foreach(T::TABLES as $table){
@@ -76,11 +89,11 @@ try{
     $dbPath=$work.'/rehearsal.sqlite';B::writeFile($dbPath,'');
     runPhp($app,['artisan','migrate','--force','--no-interaction'],appEnv($app,$dbPath,$work));
     $db=new PDO('sqlite:'.$dbPath,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
-    B::restore($db,$blob,$key,true);checkOldRows($db,$data);unset($db);
+    B::restore($db,$blob,$key,true);checkOldRows($db,$data);$historicalSchema=schemaObjects($db);unset($db);
     $nextEnv=appEnv($next,$dbPath,$work);
     runPhp($next,['artisan','migrate','--force','--no-interaction'],$nextEnv);
     $db=new PDO('sqlite:'.$dbPath,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
-    $db->exec('PRAGMA query_only=ON');$counts=checkOldRows($db,$data);
+    $db->exec('PRAGMA query_only=ON');checkOldSchema($db,$historicalSchema);$counts=checkOldRows($db,$data);
     $expected=[...$data['schema']['migrations'],...array_map(fn($n)=>substr($n,0,-4),$stage['migration_plan']['new_migrations'])];sort($expected,SORT_STRING);
     ensure($db->query('SELECT migration FROM migrations ORDER BY migration')->fetchAll(PDO::FETCH_COLUMN)===$expected,'Migration history mismatch');
     unset($db);
@@ -102,9 +115,10 @@ PHP;
     runPhp($next,['-r',$probe],$nextEnv);
     // Check once more after boot: no historical business records may change.
     $db=new PDO('sqlite:'.$dbPath,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
-    $db->exec('PRAGMA query_only=ON');ensure(checkOldRows($db,$data)===$counts,'Health probe changed historical data');
+    $db->exec('PRAGMA query_only=ON');checkOldSchema($db,$historicalSchema);ensure(checkOldRows($db,$data)===$counts,'Health probe changed historical data');
+    ensure($db->query('SELECT migration FROM migrations ORDER BY migration')->fetchAll(PDO::FETCH_COLUMN)===$expected,'Migration history changed after boot');
     ensure(hash_file('sha256',$backupPath)===hash('sha256',$blob),'Source backup changed');
-    $receipt=['format'=>1,'state'=>'rehearsed-sqlite-only','from_revision'=>$from,'to_revision'=>$stage['to_revision'],'package_sha256'=>$stage['package_sha256'],'backup_sha256'=>hash('sha256',$blob),'new_migrations'=>$stage['migration_plan']['new_migrations'],'historical_tables'=>count($counts),'historical_rows'=>array_sum($counts),'health'=>['/','/up','/login'],'created_at'=>gmdate('Y-m-d\TH:i:s\Z')];
+    $receipt=['format'=>1,'state'=>'rehearsed-sqlite-only','from_revision'=>$from,'to_revision'=>$stage['to_revision'],'package_sha256'=>$stage['package_sha256'],'backup_sha256'=>hash('sha256',$blob),'new_migrations'=>$stage['migration_plan']['new_migrations'],'historical_tables'=>count($counts),'historical_schema_objects'=>count($historicalSchema),'historical_rows'=>array_sum($counts),'health'=>['/','/up','/login'],'created_at'=>gmdate('Y-m-d\TH:i:s\Z')];
     B::writeFile($work.'/rehearsal.json',json_encode($receipt,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT));
     echo json_encode($receipt,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT)."\n";
 }catch(Throwable $e){fwrite(STDERR,"Rehearsal failed. No activation authorized. Inspect private workspace; never reuse it.\n");exit(1);}

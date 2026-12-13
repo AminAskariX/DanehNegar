@@ -55,6 +55,15 @@ return new class extends Migration {
 };
 """
 
+bad_schema="""<?php
+use Illuminate\\Database\\Migrations\\Migration;
+use Illuminate\\Support\\Facades\\DB;
+return new class extends Migration {
+    public function up():void { DB::statement('DROP INDEX movement_lot'); }
+    public function down():void {}
+};
+"""
+
 with tempfile.TemporaryDirectory(prefix="dn-rehearsal-ci-") as tmp:
     root=Path(tmp)
     baseline_zip=root/"baseline.zip";rewrite(baseline_zip,FROM)
@@ -74,7 +83,7 @@ with tempfile.TemporaryDirectory(prefix="dn-rehearsal-ci-") as tmp:
     backup_hash=hashlib.sha256(backup.read_bytes()).hexdigest()
     secret=root/"signing.secret";public=root/"signing.public"
     php(DEPLOY/"sign_release.php","keygen",secret,public)
-    for name,migration,ok in (("positive",good,True),("destructive",bad,False)):
+    for name,migration,ok in (("positive",good,True),("destructive",bad,False),("schema-loss",bad_schema,False)):
         stage=root/name;stage.mkdir(mode=0o700)
         rewrite(stage/"package.zip",TO,migration)
         php(DEPLOY/"sign_release.php","sign",stage,secret,public,FROM)
@@ -85,7 +94,7 @@ with tempfile.TemporaryDirectory(prefix="dn-rehearsal-ci-") as tmp:
             r=json.loads(receipt.read_text())
             assert r["state"]=="rehearsed-sqlite-only" and r["from_revision"]==FROM and r["to_revision"]==TO
             assert r["backup_sha256"]==backup_hash and r["new_migrations"]==[MIGRATION]
-            assert r["historical_tables"]==23 and r["historical_rows"]>20
+            assert r["historical_tables"]==23 and r["historical_rows"]>20 and r["historical_schema_objects"]>23
             with sqlite3.connect(work/"rehearsal.sqlite") as db:
                 assert db.execute("SELECT COUNT(*) FROM rehearsal_fixture").fetchone()==(0,)
                 assert db.execute("SELECT name FROM users WHERE id='other'").fetchone()==("other",)
@@ -93,7 +102,10 @@ with tempfile.TemporaryDirectory(prefix="dn-rehearsal-ci-") as tmp:
             assert not receipt.exists()
             # Prove the migration really ran on the disposable copy and was rejected.
             with sqlite3.connect(work/"rehearsal.sqlite") as db:
-                assert db.execute("SELECT name FROM users WHERE id='other'").fetchone()==("changed",)
+                if name=="destructive":
+                    assert db.execute("SELECT name FROM users WHERE id='other'").fetchone()==("changed",)
+                else:
+                    assert db.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='index' AND name='movement_lot'").fetchone()==(0,)
     assert hashlib.sha256(source.read_bytes()).hexdigest()==before
     assert hashlib.sha256(backup.read_bytes()).hexdigest()==backup_hash
 print("PASS signed release rehearsal, append migration, historical data protection, source unchanged")
