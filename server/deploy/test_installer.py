@@ -132,6 +132,29 @@ assert b"owner@example.test" not in blob
 assert operator("maintenance-off")[0]==200
 assert request("/")[0]==200
 assert request("/api/v1/workspaces",headers={"Accept":"application/json"})[0]==200
+# Verify a signed staged candidate through the actual operator endpoint.
+import zipfile
+stage=base/"operator-updates"
+revision=json.loads((base/"build-info.json").read_text())["revision"]
+target="b"*40 if revision!="b"*40 else "c"*40
+prefix="danehnegar-private/server/laravel/"
+with zipfile.ZipFile(stage/"package.zip","w") as z:
+    for n,v in {"public_html/index.php":"fixture","public_html/build/manifest.json":"{}",prefix+"vendor/autoload.php":"fixture",prefix+"build-info.json":json.dumps({"revision":target,"channel":"preview"})}.items():
+        z.writestr(n,v)
+(stage/"package.zip").chmod(0o600)
+secret=stage/"fixture-secret"
+pub=base/"release-public.key"
+signer=Path(__file__).with_name("sign_release.php")
+subprocess.run(["php",str(signer),"keygen",str(secret),str(pub)],check=True)
+subprocess.run(["php",str(signer),"sign",str(stage),str(secret),str(pub),revision],check=True)
+secret.unlink()
+assert operator("verify-release",token="bad")[0]==403
+code,html=operator("verify-release")
+assert code==200 and "امضا، نسخه مبدأ و اثرانگشت بسته تأیید شد" in html and target in html,(code,html[:400])
+assert json.loads((base/"build-info.json").read_text())["revision"]==revision
+with (stage/"package.zip").open("ab") as f:f.write(b"x")
+assert operator("verify-release")[0]==422
+assert request("/")[0]==200
 op_path.unlink()
 assert request("/operator.php")[0]==404
 assert operator("view")[0]==404

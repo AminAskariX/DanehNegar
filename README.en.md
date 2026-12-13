@@ -125,3 +125,5 @@ The cPanel preview now includes an experimental token-protected web installer. S
 [Encrypted instance backup](docs/BACKUP-RESTORE.md): independent key, authenticated snapshots, and verified restore into an empty offline database. Server-operator CLI only; web management is not available yet.
 
 [Private server operator console](docs/SERVER-OPERATOR.md): encrypted backup creation, download, authentication check and maintenance gate. No web restore or executable update yet.
+
+[Signed update preflight](docs/UPDATE-PREFLIGHT.md): Ed25519 signature, SHA-256, revision and ZIP checks; no automatic installation.

@@ -41,6 +41,16 @@ jobs:
       - run: npm install --no-audit --no-fund && npm run build
         working-directory: server/laravel
       - run: python3 server/deploy/package.py /tmp/danehnegar-cpanel-preview.zip
+      - name: Verify offline signed real package with disposable CI key
+        run: |
+          set -eu
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          cp /tmp/danehnegar-cpanel-preview.zip "$stage/package.zip"
+          chmod 600 "$stage/package.zip"
+          php server/deploy/sign_release.php keygen "$stage/secret" "$stage/public"
+          from=$(printf 'a%.0s' {1..40})
+          php server/deploy/sign_release.php sign "$stage" "$stage/secret" "$stage/public" "$from"
       - name: Verify split-root archive and runtime
         run: |
           set -eu
