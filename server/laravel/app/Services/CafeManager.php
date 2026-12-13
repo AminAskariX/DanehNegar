@@ -92,7 +92,7 @@ final class CafeManager {
         });
     }
 
-    public function ingredients $actor,string $org,string $branch):array{
+    public function ingredients(string $actor,string $org,string $branch):array{
         return $this->scope($actor,$org,$branch,'read',false,function()use($org,$branch){
             return ['ingredients'=>$this->table('ingredients',$org,$branch)->orderBy('name')->orderBy('id')->get(),
                 'recent_receipts'=>$this->table('ingredient_receipts',$org,$branch)->orderByDesc('created_at')->orderByDesc('id')->limit(50)->get(),
