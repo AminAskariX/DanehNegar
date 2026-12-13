@@ -48,7 +48,7 @@ onBeforeUnmount(()=>{importGeneration++;stop();});
 <Head title="تجهیزات | دانه‌نگار"/>
 <main class="studio">
 <h1>مرکز تجهیزات</h1><p class="muted">Device Hub · ثبت مستقل داده دستگاه‌ها</p>
-<section class="panel dn-device-source"><div><h2>{{imported?'بازبینی فایل ثبت':'ترازوی آزمایشی'}}</h2><p v-if="imported" class="muted">منبع اعلامی فایل: {{source}} (احراز نشده)</p><p class="muted">شبیه‌ساز نرم‌افزاری؛ هیچ سخت‌افزار واقعی متصل نیست. داده‌ها فقط در این صفحه هستند و موجودی یا سوابق دم‌آوری را تغییر نمی‌دهند.</p></div><span class="dn-device-status" role="status">{{running?'در حال ثبت':mode==='finished'?'ثبت پایان یافت':'آماده'}}</span></section>
+<section class="panel dn-device-source"><div><h2>{{imported?'بازبینی فایل ثبت':'ترازوی آزمایشی'}}</h2><p v-if="imported" class="muted">منبع اعلامی فایل: {{source}} (احراز نشده)</p><p class="muted">{{imported?'فایل ثبت برای تحلیل محلی بازخوانی شده است.':'شبیه‌ساز نرم‌افزاری؛ هیچ سخت‌افزار واقعی متصل نیست.'}} داده‌ها فقط در این صفحه هستند و موجودی یا سوابق دم‌آوری را تغییر نمی‌دهند.</p></div><span class="dn-device-status" role="status">{{running?'در حال ثبت':mode==='finished'?'ثبت پایان یافت':'آماده'}}</span></section>
 <section class="panel">
 <div class="dn-dashboard-grid">
 <article><small>وزن خالص ثبت‌شده</small><strong data-testid="device-weight">{{fmt(summary.netMg===null?null:summary.netMg/1000)}} گرم</strong></article>

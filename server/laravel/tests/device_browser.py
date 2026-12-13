@@ -27,6 +27,14 @@ with sync_playwright() as p:
     assert all(int(b['elapsed_ms'])>int(a['elapsed_ms']) for a,b in zip(rows,rows[1:]))
     page.get_by_role('button',name='پاک کردن ثبت').click()
     expect(page.get_by_role('button',name='دریافت CSV')).to_be_disabled()
+    # Reopen the exact exported recording; malformed input must leave it intact.
+    page.locator('input[type=file]').set_input_files(download.value.path())
+    expect(page.get_by_role('heading',name='بازبینی فایل ثبت')).to_be_visible()
+    expect(page.get_by_role('button',name='دریافت CSV')).to_be_enabled()
+    before=page.get_by_test_id('device-count').inner_text()
+    page.locator('input[type=file]').set_input_files({'name':'invalid.csv','mimeType':'text/csv','buffer':b'source,elapsed_ms,weight_mg\nmanual,0,0\nbluetooth,1,1\n'})
+    expect(page.get_by_role('alert')).to_contain_text('منابع ثبت نباید ترکیب شوند')
+    expect(page.get_by_test_id('device-count')).to_have_text(before)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
     browser.close()
