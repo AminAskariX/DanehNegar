@@ -141,6 +141,9 @@ prefix="danehnegar-private/server/laravel/"
 with zipfile.ZipFile(stage/"package.zip","w") as z:
     for n,v in {"public_html/index.php":"fixture","public_html/build/manifest.json":"{}",prefix+"vendor/autoload.php":"fixture",prefix+"build-info.json":json.dumps({"revision":target,"channel":"preview"})}.items():
         z.writestr(n,v)
+    for migration in sorted((base/"database/migrations").glob("*.php")):
+        z.write(migration,prefix+"database/migrations/"+migration.name)
+    z.writestr(prefix+"database/migrations/2026_12_14_000000_future_fixture.php","<?php // fixture only, never executed")
 (stage/"package.zip").chmod(0o600)
 secret=stage/"fixture-secret"
 pub=base/"release-public.key"
@@ -161,6 +164,8 @@ assert code==200 and "نسخه در محیط خصوصی آماده شد" in html
 candidate=stage/"candidate"
 receipt=json.loads((candidate/"receipt.json").read_text())
 assert receipt["state"]=="staged-not-active" and receipt["to_revision"]==target
+assert receipt["migration_plan"]["new_migrations"]==["2026_12_14_000000_future_fixture.php"]
+assert receipt["migration_plan"]["requires_rehearsal"] is True
 assert (candidate/"tree/public_html/index.php").read_text()=="fixture"
 assert not (candidate/"tree"/prefix/".env").exists()
 assert (base/".env").read_bytes()==env_before

@@ -28,8 +28,26 @@ final class ReleaseStaging {
         foreach($it as $entry){if($entry->isDir()&&!$entry->isLink())@rmdir($entry->getPathname());else @unlink($entry->getPathname());}
         @rmdir($path);
     }
+    /** Compare migration source files only. This does not execute migrations. */
+    public static function migrationPlan(string $current,string $next):array{
+        $list=static function(string $dir):array{
+            if(!is_dir($dir)||is_link($dir))throw new RuntimeException('Migration directory missing');
+            $out=[];
+            foreach(new \FilesystemIterator($dir,\FilesystemIterator::SKIP_DOTS) as $entry){
+                if($entry->isLink()||!$entry->isFile()||!preg_match('/\A[0-9]{4}_[0-9]{2}_[0-9]{2}_[0-9]{6}_[a-z0-9_]+\.php\z/',$entry->getFilename()))throw new RuntimeException('Unexpected migration file');
+                $out[$entry->getFilename()]=hash_file('sha256',$entry->getPathname());
+            }
+            if(!$out)throw new RuntimeException('Empty migration directory');
+            ksort($out,SORT_STRING);return $out;
+        };
+        $old=$list($current);$new=$list($next);
+        foreach($old as $name=>$digest)if(!isset($new[$name])||!hash_equals($digest,$new[$name]))throw new RuntimeException('Historical migration changed or removed');
+        $added=array_keys(array_diff_key($new,$old));
+        foreach($added as $name)if(strcmp($name,array_key_last($old))<=0)throw new RuntimeException('New migration is not append-only');
+        return ['existing'=>count($old),'new_migrations'=>$added,'requires_rehearsal'=>count($added)>0];
+    }
     /** Caller holds the operator lock; root is an offline private directory. */
-    public static function prepare(string $root,string $key,string $installed,?callable $backup=null):array{
+    public static function prepare(string $root,string $key,string $installed,?callable $backup=null,?string $currentMigrations=null):array{
         if(!is_dir($root)||is_link($root)||(fileperms($root)&0077)!==0)throw new RuntimeException('Private staging required');
         $candidate=$root.'/candidate';
         if(file_exists($candidate)||is_link($candidate))throw new RuntimeException('Candidate already exists');
@@ -75,7 +93,8 @@ final class ReleaseStaging {
                 ksort($files,SORT_STRING);
                 $inventory=json_encode($files,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES);
                 InstanceBackup::writeFile($work.'/files.json',$inventory);
-                $receipt=['format'=>1,'state'=>'staged-not-active','from_revision'=>$m['from_revision'],'to_revision'=>$m['to_revision'],'package_sha256'=>$m['sha256'],'inventory_sha256'=>hash('sha256',$inventory),'files'=>count($files),'bytes'=>$total,'created_at'=>gmdate('Y-m-d\TH:i:s\Z'),'backup'=>$backup?$backup():null];
+                $plan=$currentMigrations===null?null:self::migrationPlan($currentMigrations,$tree.'/danehnegar-private/server/laravel/database/migrations');
+                $receipt=['migration_plan'=>$plan,'format'=>1,'state'=>'staged-not-active','from_revision'=>$m['from_revision'],'to_revision'=>$m['to_revision'],'package_sha256'=>$m['sha256'],'inventory_sha256'=>hash('sha256',$inventory),'files'=>count($files),'bytes'=>$total,'created_at'=>gmdate('Y-m-d\TH:i:s\Z'),'backup'=>$backup?$backup():null];
                 InstanceBackup::writeFile($work.'/receipt.json',json_encode($receipt,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES));
                 // No replacement of an existing candidate. Caller serializes operator requests.
                 if(file_exists($candidate)||is_link($candidate)||!rename($work,$candidate))throw new RuntimeException('Candidate publication failed');
