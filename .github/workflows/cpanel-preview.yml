@@ -52,6 +52,8 @@ jobs:
           from=$(printf 'a%.0s' {1..40})
           php server/deploy/sign_release.php sign "$stage" "$stage/secret" "$stage/public" "$from"
           php server/deploy/stage_fixture.php "$stage" "$stage/public" "$from"
+      - name: Install Chromium for Apache multi-release test
+        run: python3 -m pip install playwright==1.51.0 && python3 -m playwright install --with-deps chromium
       - name: Build disposable PHP 8.4 Apache runtime
         run: docker build --build-arg RUNNER_UID="$(id -u)" -t dn-apache-ci server/deploy/apache-preview
       - name: Rehearse signed migration on disposable SQLite copy

@@ -59,8 +59,9 @@ def run_switch_http(deploy, baseline, candidate, source, root, env, apache_image
         commandline=["php","-S",f"127.0.0.1:{port}","-t",str(public),str(router)]
     with (root/"switch-http.log").open("wb") as log:
         proc=subprocess.Popen(commandline,env=os.environ.copy() if apache_image else env,stdout=log,stderr=log)
+        playwright=None;browser=None;page=None;errors=[];asset_errors=[]
         try:
-            for _ in range(60):
+            for _ in range(100):
                 try:
                     if request("/up")[0]==200:break
                 except (OSError,urllib.error.URLError):pass
@@ -84,6 +85,25 @@ def run_switch_http(deploy, baseline, candidate, source, root, env, apache_image
                 assert request(path)[0]==404,path
             assert request(rev_b+"/assets/design.css")[0]==404
             assert request(rev_a+"/assets/design.css")[1]==assets
+            if apache_image:
+                from playwright.sync_api import sync_playwright,expect
+                playwright=sync_playwright().start()
+                browser=playwright.chromium.launch()
+                page=browser.new_page(viewport={"width":390,"height":844})
+                page.on("pageerror",lambda e:errors.append(str(e)))
+                page.on("response",lambda r:asset_errors.append((r.status,r.url)) if "/_dn_assets/" in r.url and r.status>=400 else None)
+                page.goto(url+"/login")
+                page.locator("[name=email]").fill("stock_audit@example.test")
+                page.locator("[name=password]").fill("only-for-ci-password")
+                page.get_by_role("button",name="ورود",exact=True).click()
+                expect(page.get_by_role("heading",name="نمای کلی انبار")).to_be_visible()
+                page.goto(url+"/dashboard")
+                expect(page.get_by_role("heading",name="داشبورد مرکزی")).to_be_visible()
+                expect(page.get_by_test_id("dashboard-value")).not_to_have_text("—")
+                expect(page.locator("link[rel=stylesheet][href*='"+rev_a+"/assets/design.css']")).to_have_count(1)
+                page.get_by_label("تم نمایش").select_option("dark")
+                expect(page.locator("html")).to_have_attribute("data-theme","dark")
+                old_value=page.get_by_test_id("dashboard-value").inner_text()
             command("begin")
             assert request(rev_a+"/assets/design.css")[0]==503
             assert request("/")[0]==503 and request("/assets/design.css")[0]==503
@@ -102,6 +122,20 @@ def run_switch_http(deploy, baseline, candidate, source, root, env, apache_image
             for path in (rev_a+"/build/manifest.json",rev_a+"/assets/%2e%2e/index.php","/_dn_assets/"+"c"*40+"/assets/design.css",rev_a+"/login"):
                 assert request(path)[0]==404,path
             assert request("/up")[0]==200
+            if page is not None:
+                # The existing page keeps its old static URLs and its session.
+                assert page.evaluate("(u)=>fetch(u,{cache:'no-store'}).then(r=>r.status)",rev_a+"/assets/design.css")==200
+                page.get_by_role("button",name="به‌روزرسانی داشبورد").click()
+                expect(page.get_by_test_id("dashboard-value")).to_have_text(old_value)
+                page.reload()
+                expect(page.get_by_role("heading",name="داشبورد مرکزی")).to_be_visible()
+                expect(page.get_by_test_id("dashboard-value")).to_have_text(old_value)
+                expect(page.locator("html")).to_have_attribute("data-theme","dark")
+                expect(page.locator("link[rel=stylesheet][href*='"+rev_b+"/assets/design.css']")).to_have_count(1)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert not errors,errors
+                assert not asset_errors,asset_errors
+                print("PASS Apache Chromium: Vue boot, retained session, data, theme and versioned assets")
             assert request("/.env")[0] in (403,404)
             if apache_image:
                 for path in ("/gateway-private/ReleaseGateway.php","/http-store/state.json","/operator.php","/.htaccess"):
@@ -113,6 +147,8 @@ def run_switch_http(deploy, baseline, candidate, source, root, env, apache_image
             print((root/"switch-http.log").read_text(errors="replace")[-5000:])
             raise
         finally:
+            if browser:browser.close()
+            if playwright:playwright.stop()
             if container:
                 subprocess.run(["docker","stop","-t","2",container],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
             if proc.poll() is None:proc.terminate()
