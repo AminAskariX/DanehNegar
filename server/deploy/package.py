@@ -11,7 +11,9 @@ APP = ROOT / "server/laravel"
 ENTRY = """<?php
 define('LARAVEL_START', microtime(true));
 $base = dirname(__DIR__).'/danehnegar-private/server/laravel';
-if (is_file($base.'/install.pending') || !is_file($base.'/.env')) {
+// Hold a shared lock for the entire dynamic request. The operator uses an exclusive lock.
+$gate = @fopen($base.'/runtime.lock', 'c');
+if (!$gate || !flock($gate, LOCK_SH | LOCK_NB) || is_file($base.'/maintenance.flag') || is_file($base.'/install.pending') || !is_file($base.'/.env')) {
     http_response_code(503); header('Cache-Control: no-store');
     exit('DanehNegar is not ready. See the private installation guide.');
 }
@@ -61,6 +63,16 @@ def build(output):
         (public / "index.php").write_text(ENTRY, encoding="utf-8")
         shutil.copy2(ROOT / "server/deploy/install.php", public / "install.php")
         shutil.copy2(ROOT / "server/deploy/Installer.php", app / "Installer.php")
+        shutil.copy2(ROOT / "server/deploy/operator.php", public / "operator.php")
+        shutil.copy2(ROOT / "server/deploy/Operator.php", app / "Operator.php")
+        (app / "operator-backups").mkdir(mode=0o700)
+        import os
+        import re
+        import json
+        revision = os.environ.get("GITHUB_SHA", "local")
+        if not re.fullmatch(r"[a-f0-9]{40}|local", revision):
+            raise RuntimeError("Invalid build revision")
+        (app / "build-info.json").write_text(json.dumps({"revision": revision, "channel": "preview"}), encoding="utf-8")
         shutil.copy2(ROOT / "docs/CPANEL-PREVIEW.md", stage / "README-CPANEL.md")
         output.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
