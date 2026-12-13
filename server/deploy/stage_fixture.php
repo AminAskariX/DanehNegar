@@ -15,6 +15,7 @@ foreach($files as $name=>$meta){
 }
 try{ReleaseStaging::prepare($argv[1],$argv[2],$argv[3]);throw new LogicException('Duplicate staging accepted');}
 catch(RuntimeException $e){if($e->getMessage()!=='Candidate already exists')throw $e;}
+if(ReleaseStaging::check($argv[1],$argv[2],$argv[3])!==$r)throw new RuntimeException('Candidate recheck mismatch');
 $migrations=$root.'/tree/danehnegar-private/server/laravel/database/migrations';
 $copy=$argv[1].'/migration-fixture';mkdir($copy,0700);
 foreach(glob($migrations.'/*.php') as $p)copy($p,$copy.'/'.basename($p));

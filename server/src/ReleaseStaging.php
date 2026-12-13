@@ -28,6 +28,41 @@ final class ReleaseStaging {
         foreach($it as $entry){if($entry->isDir()&&!$entry->isLink())@rmdir($entry->getPathname());else @unlink($entry->getPathname());}
         @rmdir($path);
     }
+    /** Read-only re-verification of actual extracted bytes against the signed archive. */
+    public static function check(string $root,string $key,string $installed,?string $currentMigrations=null):array{
+        $candidate=$root.'/candidate';$tree=$candidate.'/tree';
+        foreach([$root,$candidate,$tree,$candidate.'/signed'] as $dir)if(!is_dir($dir)||is_link($dir)||(fileperms($dir)&0077)!==0)throw new RuntimeException('Private candidate required');
+        $m=ReleasePreflight::verify($candidate.'/signed',$key,$installed);
+        $receipt=json_decode(InstanceBackup::readFile($candidate.'/receipt.json',262144),true,64,JSON_THROW_ON_ERROR);
+        $inventory=InstanceBackup::readFile($candidate.'/files.json',33554432);
+        if(!is_array($receipt)||($receipt['state']??null)!=='staged-not-active'||($receipt['from_revision']??null)!==$installed||($receipt['to_revision']??null)!==$m['to_revision']||($receipt['package_sha256']??null)!==$m['sha256']||($receipt['inventory_sha256']??null)!==hash('sha256',$inventory))throw new RuntimeException('Candidate receipt mismatch');
+        $actual=[];
+        $it=new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($tree,\FilesystemIterator::SKIP_DOTS),\RecursiveIteratorIterator::SELF_FIRST);
+        foreach($it as $e){
+            if($e->isLink()||(!$e->isDir()&&!$e->isFile())||($e->getPerms()&0077)!==0)throw new RuntimeException('Unsafe extracted entry');
+            if($e->isFile())$actual[substr($e->getPathname(),strlen($tree)+1)]=$e->getPathname();
+            if(count($actual)>100000)throw new RuntimeException('Candidate entry limit');
+        }
+        $zip=new ZipArchive();if($zip->open($candidate.'/signed/package.zip',ZipArchive::RDONLY|ZipArchive::CHECKCONS)!==true)throw new RuntimeException('Cannot open candidate ZIP');
+        $files=[];$total=0;
+        try{
+            for($i=0;$i<$zip->numFiles;$i++){
+                $stat=$zip->statIndex($i);if($stat===false)throw new RuntimeException('Missing entry');
+                $name=$stat['name'];if(str_ends_with($name,'/'))continue;
+                if(!isset($actual[$name])||filesize($actual[$name])!==$stat['size'])throw new RuntimeException('Extracted file missing or changed');
+                $in=$zip->getStream($name);if(!$in)throw new RuntimeException('Cannot read signed entry');
+                $ctx=hash_init('sha256');
+                try{$n=hash_update_stream($ctx,$in,$stat['size']+1);}finally{fclose($in);}
+                $digest=hash_final($ctx);
+                if($n!==$stat['size']||!hash_equals($digest,hash_file('sha256',$actual[$name])))throw new RuntimeException('Extracted file digest mismatch');
+                $files[$name]=['bytes'=>$n,'sha256'=>$digest];$total+=$n;unset($actual[$name]);
+            }
+        }finally{$zip->close();}
+        ksort($files,SORT_STRING);
+        if($actual||json_encode($files,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES)!==$inventory||($receipt['files']??null)!==count($files)||($receipt['bytes']??null)!==$total||$total!==$m['expanded_bytes']||!hash_equals($m['sha256'],hash_file('sha256',$candidate.'/signed/package.zip')))throw new RuntimeException('Candidate inventory mismatch');
+        if($currentMigrations!==null&&self::migrationPlan($currentMigrations,$tree.'/danehnegar-private/server/laravel/database/migrations')!==($receipt['migration_plan']??null))throw new RuntimeException('Migration plan changed');
+        return $receipt;
+    }
     /** Compare migration source files only. This does not execute migrations. */
     public static function migrationPlan(string $current,string $next):array{
         $list=static function(string $dir):array{
@@ -92,6 +127,7 @@ final class ReleaseStaging {
                 if($total!==$m['expanded_bytes']||!hash_equals($m['sha256'],hash_file('sha256',$signed.'/package.zip')))throw new RuntimeException('Staging integrity mismatch');
                 ksort($files,SORT_STRING);
                 $inventory=json_encode($files,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES);
+                if(strlen($inventory)>33554432)throw new RuntimeException('File inventory exceeds limit');
                 InstanceBackup::writeFile($work.'/files.json',$inventory);
                 $plan=$currentMigrations===null?null:self::migrationPlan($currentMigrations,$tree.'/danehnegar-private/server/laravel/database/migrations');
                 $receipt=['migration_plan'=>$plan,'format'=>1,'state'=>'staged-not-active','from_revision'=>$m['from_revision'],'to_revision'=>$m['to_revision'],'package_sha256'=>$m['sha256'],'inventory_sha256'=>hash('sha256',$inventory),'files'=>count($files),'bytes'=>$total,'created_at'=>gmdate('Y-m-d\TH:i:s\Z'),'backup'=>$backup?$backup():null];

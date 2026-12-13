@@ -171,6 +171,18 @@ assert not (candidate/"tree"/prefix/".env").exists()
 assert (base/".env").read_bytes()==env_before
 assert json.loads((base/"build-info.json").read_text())["revision"]==revision
 assert (base/"operator-backups"/receipt["backup"]["file"]).is_file()
+assert operator("check-candidate",key=secrets.token_hex(32))[0]==422
+code,html=operator("check-candidate",key=key)
+assert code==200 and "فایل‌های آماده‌شده و اصالت پشتیبان دوباره تأیید شدند" in html
+extracted=candidate/"tree/public_html/index.php"
+extracted.write_text("changed")
+assert operator("check-candidate",key=key)[0]==422
+extracted.write_text("fixture")
+extra=candidate/"tree/public_html/extra.php"
+extra.write_text("fixture");extra.chmod(0o600)
+assert operator("check-candidate",key=key)[0]==422
+extra.unlink()
+assert operator("check-candidate",key=key)[0]==200
 assert operator("stage-release",key=key,confirm="STAGE")[0]==422
 assert request("/")[0]==503
 assert operator("maintenance-off")[0]==200
