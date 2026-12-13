@@ -12,11 +12,11 @@ use Throwable;
 final class SqliteTransfer {
     public const TABLES=['users','organizations','branches','members','workspace_audit','lots','operations','movements','roast_profiles','brew_sessions','brew_recipes','sensory_assessments','water_profiles','coffee_origins','cafe_menu','cafe_sales','cafe_orders','ingredients','ingredient_receipts','cafe_menu_ingredients','ingredient_consumption','cafe_menu_retirements','ingredient_waste'];
     private const MAX_ROWS=250000;
-    private static function quote(string $name):string{
+    public static function quote(string $name):string{
         if(!preg_match('/\A[a-z_][a-z0-9_]*\z/',$name))throw new RuntimeException('Unexpected schema identifier');
         return chr(96).$name.chr(96);
     }
-    private static function columns(PDO $db,string $table,bool $sqlite):array{
+    public static function columns(PDO $db,string $table,bool $sqlite):array{
         if($sqlite){
             $rows=$db->query('PRAGMA table_info('.self::quote($table).')')->fetchAll(PDO::FETCH_ASSOC);
             $columns=array_column($rows,'name');$keys=array_filter($rows,fn($r)=>(int)$r['pk']>0);
@@ -32,7 +32,7 @@ final class SqliteTransfer {
         foreach($columns as $c)self::quote($c);
         return [$columns,$pk];
     }
-    private static function tableNames(PDO $db,bool $sqlite):array{
+    public static function tableNames(PDO $db,bool $sqlite):array{
         $sql=$sqlite?"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'":"SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE'";
         $tables=$db->query($sql)->fetchAll(PDO::FETCH_COLUMN);sort($tables,SORT_STRING);return $tables;
     }

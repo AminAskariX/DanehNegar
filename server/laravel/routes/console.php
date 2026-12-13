@@ -68,3 +68,27 @@ Artisan::command('dn:transfer-sqlite {backup} {--apply : Copy into empty offline
         return 1;
     }
 })->purpose('Verify or transfer a consistent offline SQLite backup into a fresh MySQL/MariaDB database');
+
+
+// The whole-instance key and backup must be kept in a private directory by the server operator.
+Artisan::command('dn:backup-key {file}',function(){
+    try{\DanehNegar\Domain\InstanceBackup::writeFile((string)$this->argument('file'),random_bytes(32));$this->info('Random backup key created. Store separately from backup.');return 0;}
+    catch(Throwable $e){$this->error('Key creation failed; existing files are not overwritten.');return 1;}
+});
+Artisan::command('dn:backup {file} {--key-file=}',function(){
+    try{
+        $key=\DanehNegar\Domain\InstanceBackup::readFile((string)$this->option('key-file'),32);
+        $blob=\DanehNegar\Domain\InstanceBackup::snapshot(DB::connection()->getPdo(),$key);
+        \DanehNegar\Domain\InstanceBackup::writeFile((string)$this->argument('file'),$blob);
+        $this->info('Encrypted backup created.');return 0;
+    }catch(Throwable $e){$this->error('Backup failed. Check private paths, schema and size limits.');return 1;}
+});
+Artisan::command('dn:restore {file} {--key-file=} {--offline : Confirm destination is isolated} {--apply : Commit verified restore}',function(){
+    if(!$this->option('offline')){$this->error('Offline empty destination required.');return 1;}
+    try{
+        $key=\DanehNegar\Domain\InstanceBackup::readFile((string)$this->option('key-file'),32);
+        $blob=\DanehNegar\Domain\InstanceBackup::readFile((string)$this->argument('file'));
+        $r=\DanehNegar\Domain\InstanceBackup::restore(DB::connection()->getPdo(),$blob,$key,(bool)$this->option('apply'));
+        $this->line(json_encode($r,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT));return 0;
+    }catch(Throwable $e){$this->error('Restore rejected. Verify key, schema, empty destination and transaction outcome.');return 1;}
+});
