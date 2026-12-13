@@ -65,6 +65,16 @@ final class CafeController {
             return $service->receiveIngredient($this->actor($r),$organization,$branch,$this->id($p['receipt_id']??null),$this->id($p['ingredient_id']??null),IngredientUnits::quantity($p['quantity']??null),InventoryMath::checked($p['value_rial']));
         });
     }
+    public function waste(Request $r,string $organization,string $branch,CafeManager $service){
+        return $this->response(function()use($r,$organization,$branch,$service){
+            $p=$this->body($r);
+            if(count($p)!==5||!in_array($p['reason']??null,['expired','spill','damage','preparation','other'],true)||!is_string($p['notes']??null)||strlen($p['notes'])>2000||preg_match('//u',$p['notes'])!==1||($p['reason']==='other'&&trim($p['notes'])===''))throw new InvalidArgumentException('Invalid waste');
+            return $service->wasteIngredient($this->actor($r),$organization,$branch,$this->id($p['waste_id']??null),$this->id($p['ingredient_id']??null),IngredientUnits::quantity($p['quantity']??null),$p['reason'],trim($p['notes']));
+        });
+    }
+    public function valuation(Request $r,string $organization,string $branch,CafeManager $service){
+        return $this->response(fn()=>$service->valuation($this->actor($r),$organization,$branch));
+    }
     public function order(Request $r,string $organization,string $branch){
         return $this->response(function()use($r,$organization,$branch){
             $p=$this->body($r);if(count($p)!==2||!is_array($p['items']??null))throw new InvalidArgumentException('Invalid cart');

@@ -94,11 +94,54 @@ final class CafeManager {
 
     public function ingredients(string $actor,string $org,string $branch):array{
         return $this->scope($actor,$org,$branch,'read',false,function()use($org,$branch){
-            return ['ingredients'=>$this->table('ingredients',$org,$branch)->orderBy('name')->orderBy('id')->get(),
+            return ['recent_waste'=>$this->table('ingredient_waste',$org,$branch)->orderByDesc('created_at')->orderByDesc('id')->limit(50)->get(),
+                'ingredients'=>$this->table('ingredients',$org,$branch)->orderBy('name')->orderBy('id')->get(),
                 'recent_receipts'=>$this->table('ingredient_receipts',$org,$branch)->orderByDesc('created_at')->orderByDesc('id')->limit(50)->get(),
                 'recent_consumption'=>DB::table('ingredient_consumption')->where('ingredient_consumption.organization_id',$org)->where('ingredient_consumption.branch_id',$branch)->join('cafe_orders as o',function($j){$j->on('ingredient_consumption.organization_id','=','o.organization_id')->on('ingredient_consumption.branch_id','=','o.branch_id')->on('ingredient_consumption.order_id','=','o.id');})->orderByDesc('o.created_at')->orderByDesc('o.id')->orderBy('ingredient_consumption.ingredient_id')->limit(50)->get(['ingredient_consumption.*','o.created_at'])];
         });
     }
+    public function wasteIngredient(string $actor,string $org,string $branch,string $id,string $ingredient,int $quantity,string $reason,string $notes):array{
+        return $this->scope($actor,$org,$branch,'waste',true,function()use($actor,$org,$branch,$id,$ingredient,$quantity,$reason,$notes){
+            $old=$this->table('ingredient_waste',$org,$branch)->where('id',$id)->first();
+            if($old){
+                if($old->actor_id!==$actor||$old->ingredient_id!==$ingredient||(int)$old->quantity!==$quantity||$old->reason!==$reason||$old->notes!==$notes)throw new HttpException(409,'شناسه ضایعات قبلاً استفاده شده است.');
+                return ['waste'=>$old];
+            }
+            $r=$this->table('ingredients',$org,$branch)->where('id',$ingredient)->first();
+            if(!$r)throw new HttpException(404,'ماده اولیه یافت نشد.');
+            if($quantity>(int)$r->quantity)throw new HttpException(409,'موجودی ماده کافی نیست.');
+            $cost=InventoryMath::allocate((int)$r->value_rial,$quantity,(int)$r->quantity);
+            $this->table('ingredients',$org,$branch)->where('id',$ingredient)->update(['quantity'=>(int)$r->quantity-$quantity,'value_rial'=>(int)$r->value_rial-$cost]);
+            DB::table('ingredient_waste')->insert(['organization_id'=>$org,'branch_id'=>$branch,'id'=>$id,'ingredient_id'=>$ingredient,'actor_id'=>$actor,'quantity'=>$quantity,'value_rial'=>$cost,'reason'=>$reason,'notes'=>$notes,'created_at'=>gmdate('Y-m-d\TH:i:s\Z')]);
+            return ['waste'=>$this->table('ingredient_waste',$org,$branch)->where('id',$id)->first()];
+        });
+    }
+
+    /** All balances are from one read snapshot. Never sum unlike physical units. */
+    public function valuation(string $actor,string $org,string $branch):array{
+        return $this->scope($actor,$org,$branch,'receive',false,function()use($org,$branch){
+            $coffee=['green'=>['quantity_mg'=>0,'value_rial'=>0,'lots'=>0],'roasted'=>['quantity_mg'=>0,'value_rial'=>0,'lots'=>0]];
+            $materials=['g'=>['quantity'=>0,'value_rial'=>0,'items'=>0],'ml'=>['quantity'=>0,'value_rial'=>0,'items'=>0],'piece'=>['quantity'=>0,'value_rial'=>0,'items'=>0]];
+            $total=0;$coffeeValue=0;$ingredientValue=0;
+            foreach($this->table('lots',$org,$branch)->where('quantity_mg','>',0)->cursor() as $r){
+                $k=$r->kind;
+                $coffee[$k]['quantity_mg']=InventoryMath::add($coffee[$k]['quantity_mg'],(int)$r->quantity_mg);
+                $coffee[$k]['value_rial']=InventoryMath::add($coffee[$k]['value_rial'],(int)$r->value_rial);
+                $coffee[$k]['lots']++;
+                $coffeeValue=InventoryMath::add($coffeeValue,(int)$r->value_rial);
+            }
+            foreach($this->table('ingredients',$org,$branch)->where('quantity','>',0)->cursor() as $r){
+                $k=$r->unit;
+                $materials[$k]['quantity']=InventoryMath::add($materials[$k]['quantity'],(int)$r->quantity);
+                $materials[$k]['value_rial']=InventoryMath::add($materials[$k]['value_rial'],(int)$r->value_rial);
+                $materials[$k]['items']++;
+                $ingredientValue=InventoryMath::add($ingredientValue,(int)$r->value_rial);
+            }
+            $total=InventoryMath::add($coffeeValue,$ingredientValue);
+            return ['as_of'=>gmdate('Y-m-d\TH:i:s\Z'),'coffee'=>$coffee,'ingredients'=>$materials,'coffee_value_rial'=>$coffeeValue,'ingredient_value_rial'=>$ingredientValue,'total_value_rial'=>$total];
+        });
+    }
+
     public function ingredient(string $actor,string $org,string $branch,string $id,string $name,string $unit):array{
         return $this->scope($actor,$org,$branch,'receive',true,function()use($org,$branch,$id,$name,$unit){
             $old=$this->table('ingredients',$org,$branch)->where('id',$id)->first();
