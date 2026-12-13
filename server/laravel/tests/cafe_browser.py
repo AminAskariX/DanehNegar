@@ -194,5 +194,21 @@ with sync_playwright() as p:
     takeaway=next(m for m in page.request.get(endpoint).json()['menu'] if m['name']=='قهوه بیرون‌بر')
     assert takeaway['ingredients'][0]['ingredient_id']==cup['id'] and takeaway['ingredients'][0]['quantity']==1
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # Retire a recipe without modifying earlier receipts; reject stale carts.
+    old=next(x for x in page.request.get(endpoint).json()['recent_orders'] if x.get('ingredient_cost_rial')==200000)
+    revision={**latte,'menu_id':'latte-v2','previous_menu_id':'latte','price_rial':1200000}
+    assert page.request.post(endpoint+'/menu',data=revision,headers=headers).status==200
+    assert page.request.post(endpoint+'/menu',data=revision,headers=headers).status==200
+    assert page.request.post(endpoint+'/menu',data={**revision,'menu_id':'latte-v3'},headers=headers).status==409
+    active=page.request.get(endpoint).json()['menu']
+    assert not any(m['id']=='latte' for m in active)
+    archived=page.request.get(endpoint+'?archived=1').json()['menu']
+    assert next(m for m in archived if m['id']=='latte')['successor_id']=='latte-v2'
+    assert page.request.post(endpoint+'/orders',data={'order_id':'stale-latte','items':[{'menu_id':'latte','cups':1}]},headers=headers).status==409
+    assert page.request.post(endpoint+'/orders',data={'order_id':old['id'],'items':[{'menu_id':'latte','cups':2}]},headers=headers).json()['order']==old
+    assert v.request.post(endpoint+'/menu/archive',data={'menu_id':'latte-v2'},headers=vh).status==403
+    assert page.request.post(endpoint+'/menu/archive',data={'menu_id':'latte-v2'},headers=headers).status==200
+    assert page.request.post(endpoint+'/menu/archive',data={'menu_id':'latte-v2'},headers=headers).status==200
+    assert page.request.post(endpoint+'/orders',data={'order_id':'archived-latte','items':[{'menu_id':'latte-v2','cups':1}]},headers=headers).status==409
     browser.close()
 print('PASS cafe browser: menu, atomic sale, receipt, replay, stock, overflow rollback and isolation')
