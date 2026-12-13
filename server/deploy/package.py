@@ -11,6 +11,10 @@ APP = ROOT / "server/laravel"
 ENTRY = """<?php
 define('LARAVEL_START', microtime(true));
 $base = dirname(__DIR__).'/danehnegar-private/server/laravel';
+if (is_file($base.'/install.pending') || !is_file($base.'/.env')) {
+    http_response_code(503); header('Cache-Control: no-store');
+    exit('DanehNegar is not ready. See the private installation guide.');
+}
 if (file_exists($maintenance = $base.'/storage/framework/maintenance.php')) {
     require $maintenance;
 }
@@ -55,6 +59,8 @@ def build(output):
             copy_dir(APP / "public" / folder, public / folder)
         shutil.copy2(APP / "public/.htaccess", public / ".htaccess")
         (public / "index.php").write_text(ENTRY, encoding="utf-8")
+        shutil.copy2(ROOT / "server/deploy/install.php", public / "install.php")
+        shutil.copy2(ROOT / "server/deploy/Installer.php", app / "Installer.php")
         shutil.copy2(ROOT / "docs/CPANEL-PREVIEW.md", stage / "README-CPANEL.md")
         output.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
