@@ -7,7 +7,7 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
-foreach(['owner','other','viewer','sensory','sensory_view','water','passport','cafe','cafe_ingredients'] as $id){
+foreach(['owner','other','viewer','sensory','sensory_view','water','passport','cafe','cafe_ingredients','stock_audit','stock_view'] as $id){
     User::create(['id'=>$id,'name'=>$id,'email'=>$id.'@example.test','password'=>Hash::make('only-for-ci-password')]);
 }
 DB::table('organizations')->insert([['id'=>'a'],['id'=>'b']]);
@@ -21,5 +21,7 @@ DB::table('members')->insert([
     ['organization_id'=>'b','user_id'=>'water','branch_id'=>'main','role'=>'barista','active'=>1],
     ['organization_id'=>'a','user_id'=>'passport','branch_id'=>'main','role'=>'manager','active'=>1],
     ['organization_id'=>'b','user_id'=>'cafe','branch_id'=>'main','role'=>'manager','active'=>1],
-    ['organization_id'=>'b','user_id'=>'cafe_ingredients','branch_id'=>'main','role'=>'manager','active'=>1]
+    ['organization_id'=>'b','user_id'=>'cafe_ingredients','branch_id'=>'main','role'=>'manager','active'=>1],
+    ['organization_id'=>'b','user_id'=>'stock_audit','branch_id'=>'main','role'=>'manager','active'=>1],
+    ['organization_id'=>'b','user_id'=>'stock_view','branch_id'=>'main','role'=>'viewer','active'=>1]
 ]);
