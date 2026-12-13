@@ -245,6 +245,21 @@ with sync_playwright() as p:
     page.get_by_label('تا تاریخ (میلادی)').fill(day)
     page.get_by_role('button',name='دریافت گزارش فروش').click()
     expect(page.get_by_test_id('report-revenue')).to_be_visible()
+    with page.expect_download() as downloaded:
+        page.get_by_role('button',name='CSV فروش روزانه').click()
+    import csv
+    with open(downloaded.value.path(),encoding='utf-8-sig',newline='') as f:
+        rows=list(csv.DictReader(f))
+    assert rows[-1]['date_gregorian']=='TOTAL'
+    assert int(rows[-1]['revenue_rial'])==report['totals']['revenue_rial']
+    with page.expect_download() as downloaded:
+        page.get_by_role('button',name='CSV نسخه‌های پرفروش').click()
+    with open(downloaded.value.path(),encoding='utf-8-sig',newline='') as f:
+        rows=list(csv.DictReader(f))
+    assert len(rows)==len(report['top_menu_versions'])
+    page.get_by_role('button',name='ماه شمسی قبل',exact=True).click()
+    assert page.get_by_label('از تاریخ (میلادی)').input_value() < page.get_by_label('تا تاریخ (میلادی)').input_value()
+    expect(page.get_by_test_id('report-revenue')).to_have_count(0)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
     browser.close()

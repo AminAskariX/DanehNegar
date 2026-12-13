@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {reportRange,reportCsv,todayTehran,type SalesReport} from '../resources/js/domain/reports.ts';
+test('Tehran local date across UTC boundary',()=>assert.equal(todayTehran(new Date('2026-03-20T21:00:00Z')),'2026-03-21'));
+test('Persian month boundary and prior month',()=>{const now=new Date('2026-03-21T12:00:00Z');assert.deepEqual(reportRange('month',now),{from:'2026-03-21',to:'2026-03-21'});assert.deepEqual(reportRange('previous',now),{from:'2026-02-20',to:'2026-03-20'})});
+test('leap Esfand and month-to-date',()=>{const now=new Date('2025-03-20T12:00:00Z');assert.deepEqual(reportRange('month',now),{from:'2025-02-19',to:'2025-03-20'})});
+const t={receipts:1,cups:2,revenue_rial:123,coffee_cost_rial:50,ingredient_cost_rial:20,estimated_other_rial:100,estimated_total_cost_rial:170,estimated_contribution_rial:-47};
+const r:SalesReport={from:'2026-03-21',to:'2026-03-21',totals:t,days:[{date:'2026-03-21',...t}],top_menu_versions:[{menu_id:'a',name:' =HYPERLINK("x")',cups:2,revenue_rial:123}]};
+test('CSV preserves rial values and includes BOM and total',()=>{const s=reportCsv(r,'daily');assert.ok(s.startsWith('\uFEFF'));assert.ok(s.includes('"TOTAL"'));assert.ok(s.includes('"-47"'));assert.ok(s.includes('"1405/1/1"'))});
+test('CSV formula injection and quoting',()=>assert.ok(reportCsv(r,'products').includes('"\' =HYPERLINK(""x"")"')));
