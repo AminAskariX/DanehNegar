@@ -108,6 +108,8 @@ with tempfile.TemporaryDirectory(prefix="dn-rehearsal-ci-") as tmp:
                     shutil.copy2(stage/n,fresh/n)
                 php(DEPLOY/"stage_for_switch.php",fresh,public,FROM,baseline/PREFIX/"database/migrations")
                 php(DEPLOY/"switch_fixture.php",baseline,work,public,backup,key,root/"switch-store")
+                from test_switch_http import run_switch_http
+                run_switch_http(DEPLOY,baseline,fresh/"candidate/tree",source,root,env)
         else:
             assert not receipt.exists()
             # Prove the migration really ran on the disposable copy and was rejected.

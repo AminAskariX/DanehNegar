@@ -1,0 +1,79 @@
+"""Run the two actual package trees through a loopback-only CI router."""
+import hashlib
+import http.cookiejar
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+import time
+import urllib.request
+import urllib.error
+
+def run_switch_http(deploy, baseline, candidate, source, root, env):
+    store=root/"http-store";store.mkdir(mode=0o700)
+    releases=store/"releases";releases.mkdir(mode=0o700)
+    shared=store/"shared";shared.mkdir(mode=0o700)
+    for rev,tree in (("a"*40,baseline),("b"*40,candidate)):
+        r=releases/rev;r.mkdir(mode=0o700)
+        shutil.copytree(tree,r/"tree")
+        info=r/"build-info.json"
+        info.write_text(json.dumps({"revision":rev}));info.chmod(0o600)
+    db=shared/"copy.sqlite";shutil.copy2(source,db)
+    for name in ("app/private","app/public","framework/cache/data","framework/sessions","framework/views","logs"):
+        (shared/"storage"/name).mkdir(parents=True,exist_ok=True)
+    env={**env,"DN_SWITCH_HTTP_TEST":"1","DN_SWITCH_STORE":str(store),"DB_DATABASE":str(db),"SESSION_DRIVER":"file","CACHE_STORE":"file"}
+    router=deploy/"switch_http_fixture.php"
+    def command(action):
+        subprocess.run(["php",str(router),action],env=env,check=True,timeout=60)
+    command("init")
+    # Empty public directory; the fixture router decides every request.
+    public=root/"empty-public";public.mkdir()
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1",0));port=sock.getsockname()[1]
+    url=f"http://127.0.0.1:{port}";env["APP_URL"]=url
+    client=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    def request(path,data=None,headers=None):
+        req=urllib.request.Request(url+path,data=data,headers=headers or {})
+        try:
+            with client.open(req,timeout=20) as r:return r.status,r.read(),r.headers
+        except urllib.error.HTTPError as e:return e.code,e.read(),e.headers
+    before=hashlib.sha256(source.read_bytes()).hexdigest()
+    with (root/"switch-http.log").open("wb") as log:
+        proc=subprocess.Popen(["php","-S",f"127.0.0.1:{port}","-t",str(public),str(router)],env=env,stdout=log,stderr=log)
+        try:
+            for _ in range(60):
+                try:
+                    if request("/up")[0]==200:break
+                except (OSError,urllib.error.URLError):pass
+                time.sleep(.2)
+            else:raise AssertionError("Fixture server did not start")
+            code,_,head=request("/")
+            assert code==200 and head["X-DN-Fixture-Revision"]=="a"*40
+            code,body,_=request("/session",headers={"Accept":"application/json"})
+            assert code==200
+            csrf=json.loads(body)["csrf_token"]
+            code,_,_=request("/login",json.dumps({"email":"other@example.test","password":"only-for-ci-password"}).encode(),{"Content-Type":"application/json","Accept":"application/json","X-CSRF-TOKEN":csrf})
+            assert code==200
+            code,body,_=request("/api/v1/workspaces",headers={"Accept":"application/json"})
+            assert code==200
+            old=json.loads(body)
+            code,assets,_=request("/assets/design.css");assert code==200
+            command("begin")
+            assert request("/")[0]==503 and request("/assets/design.css")[0]==503
+            command("abort")
+            assert request("/")[2]["X-DN-Fixture-Revision"]=="a"*40
+            command("begin");command("probe")
+            assert request("/up")[0]==503
+            command("activate")
+            code,body,head=request("/api/v1/workspaces",headers={"Accept":"application/json"})
+            assert code==200 and head["X-DN-Fixture-Revision"]=="b"*40 and json.loads(body)==old
+            code,newassets,head=request("/assets/design.css")
+            assert code==200 and newassets==assets and head["X-DN-Fixture-Revision"]=="b"*40
+            assert request("/up")[0]==200
+            assert request("/.env")[0]==404
+            assert hashlib.sha256(source.read_bytes()).hexdigest()==before
+            print("PASS HTTP release switch, maintenance, abort, shared session and database")
+        finally:
+            proc.terminate();proc.wait(timeout=15)

@@ -115,7 +115,7 @@ python -m http.server 8080 --bind 127.0.0.1
 | [امضای انتشار](docs/UPDATE-PREFLIGHT.md) | Ed25519، SHA-256، تطبیق نسخه و اعتبارسنجی ZIP |
 | [آماده‌سازی](docs/UPDATE-STAGING.md) | استخراج خصوصی، هش هر فایل، پشتیبان و برنامه مهاجرت |
 | [تمرین ارتقا](docs/UPDATE-REHEARSAL.md) | SQLite ایزوله، تطبیق داده/اسکیمای تاریخی و بررسی سلامت |
-| [جابه‌جایی نسخه](docs/UPDATE-SWITCH.md) | اشاره‌گر اتمیک و لغو پیش از ترافیک؛ آزمایشی، بدون اتصال به مسیر تولیدی |
+| [جابه‌جایی نسخه](docs/UPDATE-SWITCH.md) | اشاره‌گر اتمیک و لغو پیش از ترافیک؛ آزمایش HTTP ایزوله با دو نسخه کامل؛ بدون اتصال به مسیر تولیدی |
 
 بسته آزمایشی cPanel از [Actions](https://github.com/AminAskariX/DanehNegar/actions/workflows/cpanel-preview.yml) در قسمت Artifacts قابل دریافت است (مدت نگهداری محدود). راهنمای نصب را پیش از استخراج بخوانید؛ فایل خصوصی و .env باید خارج از Document Root باشند. نصب واقعی روی Apache/cPanel، وابستگی‌های قفل‌شده و ممیزی تولیدی هنوز تأیید نشده‌اند.
 

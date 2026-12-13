@@ -84,7 +84,7 @@ Open [localhost:8080](http://127.0.0.1:8080). This earlier prototype uses local 
 | [Signed preflight](docs/UPDATE-PREFLIGHT.md) | Ed25519, SHA-256, revision and ZIP validation |
 | [Private staging](docs/UPDATE-STAGING.md) | Verified extraction, file hashes, backup and migration plan |
 | [Migration rehearsal](docs/UPDATE-REHEARSAL.md) | Disposable SQLite, historical data/schema comparison and HTTP health |
-| [Release switch](docs/UPDATE-SWITCH.md) | Experimental atomic pointer and pre-traffic abort; not wired into production |
+| [Release switch](docs/UPDATE-SWITCH.md) | Experimental atomic pointer and pre-traffic abort; isolated two-version HTTP fixture; not wired into production |
 
 Find the preview ZIP under Artifacts in a successful [cPanel workflow](https://github.com/AminAskariX/DanehNegar/actions/workflows/cpanel-preview.yml) (limited retention). Read the deployment guide first. Never put private source, database backups or .env under the document root. Real Apache/cPanel deployment, reproducible dependency locks, production security review and live upgrade/rollback remain outstanding.
 
