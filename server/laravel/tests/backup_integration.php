@@ -28,6 +28,11 @@ if($mode==='create'){
     rejected(fn()=>B::writeFile($dir.'/backup','overwrite'));
     check(B::readFile($dir.'/backup')===$blob,'Overwrite changed backup');
     check((fileperms($dir.'/key')&0777)===0600,'Key permissions');
+    check(B::privatePath($dir.'/backup',[public_path()])===$dir.'/backup','Private path rejected');
+    rejected(fn()=>B::privatePath(public_path('backup.dnb'),[public_path()]));
+    chmod($dir.'/key',0644);clearstatcache(true,$dir.'/key');
+    rejected(fn()=>B::readFile($dir.'/key',32));
+    chmod($dir.'/key',0600);clearstatcache(true,$dir.'/key');
     echo "PASS snapshot encryption, wrong key, tamper, truncation, existing target and file protection\n";
 }elseif($mode==='restore'){
     $key=B::readFile($dir.'/key',32);$blob=B::readFile($dir.'/backup');

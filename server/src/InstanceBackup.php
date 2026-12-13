@@ -118,12 +118,12 @@ final class InstanceBackup {
     }
     public static function readFile(string $path,int $limit=self::LIMIT+64):string{
         if(!is_file($path)||is_link($path)||!is_readable($path)||filesize($path)>$limit||((fileperms($path)&0077)!==0))throw new RuntimeException('Private readable file required');
-        $v=file_get_contents($path,false,null,0,$limit+1);
+        $v=@file_get_contents($path,false,null,0,$limit+1);
         if($v===false||strlen($v)>$limit)throw new RuntimeException('File read failed');
         return $v;
     }
     public static function writeFile(string $path,string $data):void{
-        $mask=umask(0077);try{$f=fopen($path,'x');}finally{umask($mask);}
+        $mask=umask(0077);try{$f=@fopen($path,'x');}finally{umask($mask);}
         if($f===false)throw new RuntimeException('Cannot create new file');
         try{
             if(!chmod($path,0600)||fwrite($f,$data)!==strlen($data)||!fflush($f))throw new RuntimeException('File write failed');

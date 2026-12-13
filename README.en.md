@@ -121,3 +121,5 @@ Cafe Manager additionally supports atomic multi-item orders with grouped stock d
 [Database compatibility](docs/MYSQL-DEPLOYMENT.md): SQLite default; full MySQL 8.4 and MariaDB 10.11 CI passed. [Experimental offline transfer](docs/SQLITE-TRANSFER.md) and [cPanel preview packaging](docs/CPANEL-PREVIEW.md). Production installer and stable release are not yet available.
 
 The cPanel preview now includes an experimental token-protected web installer. See [deployment guide](docs/CPANEL-PREVIEW.md). Production readiness has not been established.
+
+[Encrypted instance backup](docs/BACKUP-RESTORE.md): independent key, authenticated snapshots, and verified restore into an empty offline database. Server-operator CLI only; web management is not available yet.
