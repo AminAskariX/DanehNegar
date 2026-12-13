@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__.'/../src/InstanceBackup.php';
 require __DIR__.'/../src/ReleaseSwitch.php';
+require __DIR__.'/../src/ReleaseCompatibility.php';
 use DanehNegar\Domain\ReleaseSwitch as S;
 use DanehNegar\Domain\InstanceBackup as B;
 function check(bool $ok,string $why):void{if(!$ok)throw new LogicException($why);}
@@ -47,7 +48,13 @@ try{
     check(is_dir($dir.'/releases/'.$a),'Previous release removed');
     $s->begin($b,$c,6,fn()=>true);
     $s->abort(7);check($s->status()['active']===$b&&$s->status()['previous']===$a,'Later abort changed previous');
-    echo "PASS release pointer, exclusive lease, interruption recovery, health gate and pre-traffic rollback\n";
+    $prefix='/danehnegar-private/server';
+    $x=$dir.'/schema-a';$y=$dir.'/schema-b';
+    foreach([$x,$y] as $tree){mkdir($tree.$prefix.'/database/mysql',0700,true);mkdir($tree.$prefix.'/laravel/database/migrations',0700,true);B::writeFile($tree.$prefix.'/database/mysql/core.sql','CREATE TABLE test(id INT);');B::writeFile($tree.$prefix.'/laravel/database/migrations/2026_12_14_000000_fixture.php','<?php // fixture');}
+    \DanehNegar\Domain\ReleaseCompatibility::assertCodeOnly($x,$y);
+    file_put_contents($y.$prefix.'/database/mysql/core.sql','changed');
+    reject(fn()=>\DanehNegar\Domain\ReleaseCompatibility::assertCodeOnly($x,$y),'Schema-changing release requires a separate upgrade path');
+    echo "PASS release pointer, exclusive lease, interruption recovery, health gate, pre-traffic rollback and SQL schema gate\n";
 }finally{
     $it=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::CHILD_FIRST);
     foreach($it as $e){if($e->isDir())rmdir($e->getPathname());else unlink($e->getPathname());}rmdir($dir);

@@ -40,7 +40,7 @@ final class ReleaseSwitch {
     }
     private function read():array{
         $s=json_decode(InstanceBackup::readFile($this->path('state.json'),4096),true,16,JSON_THROW_ON_ERROR);
-        if(!is_array($s)||array_keys($s)!==['format','phase','active','previous','candidate','generation']||$s['format']!==1||!in_array($s['phase'],self::STATES,true)||!self::revision($s['active'])||!is_int($s['generation'])||$s['generation']<0||($s['previous']!==null&&!self::revision($s['previous']))||($s['candidate']!==null&&!self::revision($s['candidate'])))throw new RuntimeException('Invalid release state');
+        if(!is_array($s)||array_keys($s)!==['format','phase','active','previous','candidate','generation']||$s['format']!==1||!in_array($s['phase'],self::STATES,true)||!self::revision($s['active'])||!is_int($s['generation'])||$s['generation']<0||$s['generation']>=PHP_INT_MAX-1||($s['previous']!==null&&!self::revision($s['previous']))||($s['candidate']!==null&&!self::revision($s['candidate'])))throw new RuntimeException('Invalid release state');
         if($s['previous']===$s['active']||($s['phase']==='ready'&&$s['candidate']!==null)||($s['phase']!=='ready'&&($s['candidate']===null||$s['candidate']===$s['active'])))throw new RuntimeException('Inconsistent release state');
         return $s;
     }

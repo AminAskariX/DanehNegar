@@ -131,3 +131,5 @@ The cPanel preview now includes an experimental token-protected web installer. S
 [Private release staging](docs/UPDATE-STAGING.md): verified extraction, per-file inventory, pre-upgrade backup and append-only migration plan; no activation.
 
 [Offline migration rehearsal](docs/UPDATE-REHEARSAL.md): isolated SQLite restore, candidate migrations and exact historical row checks; no automatic activation.
+
+[Experimental release switch](docs/UPDATE-SWITCH.md): atomic pointer, lease, health gate and pre-traffic abort; not wired into the production entrypoint.

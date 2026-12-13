@@ -83,7 +83,7 @@ with tempfile.TemporaryDirectory(prefix="dn-rehearsal-ci-") as tmp:
     backup_hash=hashlib.sha256(backup.read_bytes()).hexdigest()
     secret=root/"signing.secret";public=root/"signing.public"
     php(DEPLOY/"sign_release.php","keygen",secret,public)
-    for name,migration,ok in (("positive",good,True),("destructive",bad,False),("schema-loss",bad_schema,False)):
+    for name,migration,ok in (("positive",good,True),("destructive",bad,False),("schema-loss",bad_schema,False),("code-only",None,True)):
         stage=root/name;stage.mkdir(mode=0o700)
         rewrite(stage/"package.zip",TO,migration)
         php(DEPLOY/"sign_release.php","sign",stage,secret,public,FROM)
@@ -93,11 +93,21 @@ with tempfile.TemporaryDirectory(prefix="dn-rehearsal-ci-") as tmp:
         if ok:
             r=json.loads(receipt.read_text())
             assert r["state"]=="rehearsed-sqlite-only" and r["from_revision"]==FROM and r["to_revision"]==TO
-            assert r["backup_sha256"]==backup_hash and r["new_migrations"]==[MIGRATION]
+            assert r["backup_sha256"]==backup_hash and r["new_migrations"]==([MIGRATION] if migration is not None else [])
             assert r["historical_tables"]==23 and r["historical_rows"]>20 and r["historical_schema_objects"]>23
             with sqlite3.connect(work/"rehearsal.sqlite") as db:
-                assert db.execute("SELECT COUNT(*) FROM rehearsal_fixture").fetchone()==(0,)
+                if migration is not None:
+                    assert db.execute("SELECT COUNT(*) FROM rehearsal_fixture").fetchone()==(0,)
                 assert db.execute("SELECT name FROM users WHERE id='other'").fetchone()==("other",)
+            if name=="code-only":
+                # Rehearsal creates runtime files. Re-stage from the original signed ZIP for byte verification.
+                import shutil
+                shutil.rmtree(work/"release")
+                fresh=work/"release";fresh.mkdir(mode=0o700)
+                for n in ("package.zip","manifest.json","manifest.sig"):
+                    shutil.copy2(stage/n,fresh/n)
+                php(DEPLOY/"stage_for_switch.php",fresh,public,FROM,baseline/PREFIX/"database/migrations")
+                php(DEPLOY/"switch_fixture.php",baseline,work,public,backup,key,root/"switch-store")
         else:
             assert not receipt.exists()
             # Prove the migration really ran on the disposable copy and was rejected.
