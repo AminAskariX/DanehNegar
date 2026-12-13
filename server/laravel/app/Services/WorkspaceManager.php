@@ -6,23 +6,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
-use DanehNegar\Domain\DatabaseTransaction;
 
 final class WorkspaceManager
 {
     /** Run the authorization and changes under the same SQLite transaction. */
     private function scoped(string $actor,string $organization,bool $write,callable $fn):mixed
     {
-        $pdo=DB::connection()->getPdo();
-        DatabaseTransaction::configure($pdo);DatabaseTransaction::begin($pdo,$write,$organization);
+        $connection=DB::connection();
+        ServiceTransaction::begin($connection,$write,$organization);
         try {
             $owner=DB::table('members')->where('organization_id',$organization)
                 ->where('user_id',$actor)->where('role','owner')->whereNull('branch_id')->where('active',1)->exists();
             if(!$owner)throw new HttpException(403,'دسترسی مدیریت سازمان مجاز نیست.');
             $result=$fn();
-            DatabaseTransaction::commit($pdo);
+            ServiceTransaction::commit($connection);
             return $result;
-        }catch(Throwable $e){DatabaseTransaction::rollback($pdo);throw $e;}
+        }catch(Throwable $e){ServiceTransaction::rollback($connection);throw $e;}
     }
     private function audit(string $actor,string $org,string $action,array $details):void
     {

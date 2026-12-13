@@ -6,19 +6,18 @@ use DanehNegar\Domain\CoffeeOrigin;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
-use DanehNegar\Domain\DatabaseTransaction;
 final class CoffeePassport {
     private function scope(string $actor,string $org,string $branch,string $action,bool $write,callable $fn):mixed{
-        $pdo=DB::connection()->getPdo();
+        $connection=DB::connection();
         
-        DatabaseTransaction::configure($pdo);DatabaseTransaction::begin($pdo,$write,$org);
+        ServiceTransaction::begin($connection,$write,$org);
         try {
             $m=DB::table('members')->where('organization_id',$org)->where('user_id',$actor)->first();
             if(!$m||!DB::table('branches')->where('organization_id',$org)->where('id',$branch)->exists()||
                 !WorkspaceAccess::allows(['organization'=>$m->organization_id,'branch'=>$m->branch_id,'role'=>$m->role,'active'=>(int)$m->active===1],$org,$branch,$action))
                 throw new HttpException(403,'دسترسی مجاز نیست.');
-            $r=$fn();DatabaseTransaction::commit($pdo);return $r;
-        }catch(Throwable $e){DatabaseTransaction::rollback($pdo);throw $e;}
+            $r=$fn();ServiceTransaction::commit($connection);return $r;
+        }catch(Throwable $e){ServiceTransaction::rollback($connection);throw $e;}
     }
     private function table(string $table,string $org,string $branch){
         return DB::table($table)->where('organization_id',$org)->where('branch_id',$branch);

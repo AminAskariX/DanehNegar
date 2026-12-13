@@ -76,6 +76,7 @@ jobs:
           touch database/database.sqlite
           php artisan migrate --force
           php tests/smoke.php
+          php tests/service_transaction.php
           php artisan migrate:rollback --force
           php artisan migrate --force
           php tests/smoke.php
@@ -179,6 +180,7 @@ jobs:
           php artisan key:generate
           php artisan migrate --force
           php tests/smoke.php
+          php tests/service_transaction.php
           php artisan migrate:rollback --force
           php artisan migrate --force
           php tests/smoke.php
