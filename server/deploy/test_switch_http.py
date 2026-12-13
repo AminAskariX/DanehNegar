@@ -59,10 +59,16 @@ def run_switch_http(deploy, baseline, candidate, source, root, env):
             code,body,_=request("/api/v1/workspaces",headers={"Accept":"application/json"})
             assert code==200
             old=json.loads(body)
+            rev_a="/_dn_assets/"+"a"*40
+            rev_b="/_dn_assets/"+"b"*40
+            code,html,_=request("/dashboard");assert code==200 and (rev_a+"/assets/design.css").encode() in html and (rev_a+"/build/assets/").encode() in html
             code,assets,asset_headers=request("/assets/design.css");assert code==200 and asset_headers["Cache-Control"]=="no-store" and asset_headers["X-Content-Type-Options"]=="nosniff"
             for path in ("/build/manifest.json","/assets/.env","/assets/%2e%2e/index.php","/assets/%64esign.css","/assets/missing.css","/build/assets/../../index.php"):
                 assert request(path)[0]==404,path
+            assert request(rev_b+"/assets/design.css")[0]==404
+            assert request(rev_a+"/assets/design.css")[1]==assets
             command("begin")
+            assert request(rev_a+"/assets/design.css")[0]==503
             assert request("/")[0]==503 and request("/assets/design.css")[0]==503
             command("abort")
             assert request("/")[2]["X-DN-Fixture-Revision"]=="a"*40
@@ -73,6 +79,11 @@ def run_switch_http(deploy, baseline, candidate, source, root, env):
             assert code==200 and head["X-DN-Fixture-Revision"]=="b"*40 and json.loads(body)==old
             code,newassets,head=request("/assets/design.css")
             assert code==200 and newassets==assets+b"\n/* release-b-fixture */\n" and head["X-DN-Fixture-Revision"]=="b"*40
+            assert request(rev_a+"/assets/design.css")[1]==assets
+            assert request(rev_b+"/assets/design.css")[1]==newassets
+            code,html,_=request("/dashboard");assert code==200 and (rev_b+"/assets/design.css").encode() in html and (rev_b+"/build/assets/").encode() in html
+            for path in (rev_a+"/build/manifest.json",rev_a+"/assets/%2e%2e/index.php","/_dn_assets/"+"c"*40+"/assets/design.css",rev_a+"/login"):
+                assert request(path)[0]==404,path
             assert request("/up")[0]==200
             assert request("/.env")[0]==404
             assert hashlib.sha256(source.read_bytes()).hexdigest()==before

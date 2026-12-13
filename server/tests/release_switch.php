@@ -43,6 +43,8 @@ try{
     $active=$s->activate(5,fn()=>true);
     check($active['active']===$b&&$active['previous']===$a&&$active['generation']===6,'Pointer publication');
     check($s->serve(fn($p)=>basename($p))===$b,'New release not selected');
+    check($s->servePublishedAsset($a,fn($p)=>basename($p))===$a,'Previous static version unavailable');
+    reject(fn()=>$s->servePublishedAsset($c,fn()=>null),'Asset revision unavailable');
     reject(fn()=>$s->abort(5),'No matching interrupted activation');
     check(file_get_contents($dir.'/shared/data')==='historical-record','Shared data changed');
     check(is_dir($dir.'/releases/'.$a),'Previous release removed');

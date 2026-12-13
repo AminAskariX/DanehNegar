@@ -31,6 +31,8 @@ final class ReleaseRuntime {
         if(!is_dir($compiled)&&!mkdir($compiled,0700))throw new RuntimeException('Compiled views unavailable');
         if(is_link($compiled)||!is_dir($compiled))throw new RuntimeException('Unexpected compiled view directory');
         $_ENV['VIEW_COMPILED_PATH']=$compiled;$_SERVER['VIEW_COMPILED_PATH']=$compiled;
+        // The URL contains no filesystem path. The stable router resolves only retained releases.
+        $_ENV['ASSET_URL']='/_dn_assets/'.$revision;$_SERVER['ASSET_URL']='/_dn_assets/'.$revision;
         require $base.'/vendor/autoload.php';
         $app=require $base.'/bootstrap/app.php';
         $app->useEnvironmentPath($shared);

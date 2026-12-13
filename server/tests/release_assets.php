@@ -15,7 +15,12 @@ try{
         catch(RuntimeException $e){}
     }
     try{A::resolve($root,'/assets/main.css','POST');throw new LogicException('POST accepted');}catch(RuntimeException $e){}
-    echo "PASS restricted release asset resolver and method/path safety\n";
+    $rev=str_repeat('a',40);
+    if(A::versioned('/_dn_assets/'.$rev.'/assets/main.css')!==['revision'=>$rev,'uri'=>'/assets/main.css']||A::versioned('/login')!==null)throw new LogicException('Versioned route failed');
+    foreach(['/_dn_assets/'.$rev.'/login','/_dn_assets/invalid/assets/main.css','/_dn_assets/'.$rev.'/build/manifest.json','/_dn_assets/'.$rev.'/assets/%6dain.css'] as $uri){
+        try{A::versioned($uri);throw new LogicException('Unsafe revision path accepted');}catch(RuntimeException $e){}
+    }
+    echo "PASS restricted release asset resolver, revision routes and method/path safety\n";
 }finally{
     $it=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::CHILD_FIRST);
     foreach($it as $e){if($e->isDir()&&!$e->isLink())rmdir($e->getPathname());else unlink($e->getPathname());}rmdir($root);

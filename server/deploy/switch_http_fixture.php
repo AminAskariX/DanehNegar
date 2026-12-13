@@ -34,18 +34,34 @@ if(PHP_SAPI==='cli'){
     }exit;
 }
 if(!in_array($_SERVER['REMOTE_ADDR']??'',['127.0.0.1','::1'],true)){http_response_code(404);exit;}
+function sendAsset(array $asset):void{
+    header('Content-Type: '.$asset['type']);
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: no-store');
+    header('Content-Length: '.$asset['size']);
+    if(!$asset['head'])readfile($asset['path']);
+}
 try{
+    try{$versioned=\DanehNegar\Domain\ReleaseAssets::versioned($_SERVER['REQUEST_URI']??'/');}
+    catch(RuntimeException $e){http_response_code(404);exit;}
+    if($versioned!==null){
+        try{
+            $s->servePublishedAsset($versioned['revision'],function($release)use($versioned){
+                try{$asset=\DanehNegar\Domain\ReleaseAssets::resolve($release.'/tree/public_html',$versioned['uri'],$_SERVER['REQUEST_METHOD']??'GET');}
+                catch(RuntimeException $e){http_response_code(404);return;}
+                if($asset===null){http_response_code(404);return;}
+                header('X-DN-Fixture-Revision: '.$versioned['revision']);sendAsset($asset);
+            });
+        }catch(RuntimeException $e){if($e->getMessage()==='Asset revision unavailable'){http_response_code(404);exit;}throw $e;}
+        exit;
+    }
     $s->serve(function($release,$state)use($root){
         header('X-DN-Fixture-Revision: '.$state['active']);
         try{
             $asset=\DanehNegar\Domain\ReleaseAssets::resolve($release.'/tree/public_html',$_SERVER['REQUEST_URI']??'/',$_SERVER['REQUEST_METHOD']??'GET');
         }catch(RuntimeException $e){http_response_code(404);header('Cache-Control: no-store');return;}
         if($asset!==null){
-            header('Content-Type: '.$asset['type']);
-            header('X-Content-Type-Options: nosniff');
-            header('Cache-Control: no-store');
-            header('Content-Length: '.$asset['size']);
-            if(!$asset['head'])readfile($asset['path']);
+            sendAsset($asset);
             return;
         }
         $app=application($release,$root);$app->handleRequest(\Illuminate\Http\Request::capture());

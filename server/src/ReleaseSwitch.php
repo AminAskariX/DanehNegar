@@ -73,6 +73,15 @@ final class ReleaseSwitch {
             return $request($this->release($s['active']),$s);
         });
     }
+    /** Static files only. Do not use this method to boot a historical application. */
+    public function servePublishedAsset(string $revision,callable $read):mixed{
+        return $this->locked(false,function()use($revision,$read){
+            $s=$this->read();
+            if($s['phase']!=='ready')throw new RuntimeException('Maintenance required');
+            if(!self::revision($revision)||($revision!==$s['active']&&$revision!==$s['previous']))throw new RuntimeException('Asset revision unavailable');
+            return $read($this->release($revision),$s);
+        });
+    }
     /** For this prototype only schema-identical, code-only updates may be considered. */
     public function begin(string $expected,string $target,int $generation,callable $verify):array{
         return $this->locked(true,function()use($expected,$target,$generation,$verify){
