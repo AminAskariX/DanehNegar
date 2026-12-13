@@ -39,6 +39,7 @@ Route::middleware(['auth','throttle:dn-workspace'])->group(function(){
         Route::post('/cafe/ingredients',[CafeController::class,'ingredient']);
         Route::post('/cafe/ingredients/receipts',[CafeController::class,'receipt']);
         Route::post('/cafe/menu',[CafeController::class,'menu']);
+        Route::post('/cafe/menu/archive',[CafeController::class,'archive']);
         Route::post('/cafe/orders',[CafeController::class,'order']);
         Route::post('/cafe/sales',[CafeController::class,'sale']);
         Route::get('/passports',[CoffeePassportController::class,'index']);

@@ -169,6 +169,7 @@ final class SqliteInventory
             if($this->query('SELECT 1 FROM operations WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$id])->fetchColumn())throw new RuntimeException('Operation id conflict');
             $menu=$this->query('SELECT * FROM cafe_menu WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$menuId])->fetch(PDO::FETCH_ASSOC);
             if(!$menu)throw new RuntimeException('Menu not found');
+            if($this->query('SELECT 1 FROM cafe_menu_retirements WHERE organization_id=? AND branch_id=? AND menu_id=?',[$org,$branch,$menuId])->fetchColumn())throw new RuntimeException('Menu retired');
             if($this->query('SELECT 1 FROM cafe_menu_ingredients WHERE organization_id=? AND branch_id=? AND menu_id=?',[$org,$branch,$menuId])->fetchColumn())throw new RuntimeException('Ingredient menu requires order');
             $qty=CafeMath::multiply((int)$menu['dose_mg'],$cups);
             $at=gmdate('Y-m-d\TH:i:s\Z');
@@ -212,6 +213,7 @@ final class SqliteInventory
             foreach($items as $item){
                 $m=$this->query('SELECT * FROM cafe_menu WHERE organization_id=? AND branch_id=? AND id=?',[$org,$branch,$item['menu_id']])->fetch(PDO::FETCH_ASSOC);
                 if(!$m)throw new RuntimeException('Menu not found');
+                if($this->query('SELECT 1 FROM cafe_menu_retirements WHERE organization_id=? AND branch_id=? AND menu_id=?',[$org,$branch,$item['menu_id']])->fetchColumn())throw new RuntimeException('Menu retired');
                 $q=CafeMath::multiply((int)$m['dose_mg'],$item['cups']);
                 $r=CafeMath::multiply((int)$m['price_rial'],$item['cups']);$e=CafeMath::multiply((int)$m['extra_rial'],$item['cups']);
                 $revenue=InventoryMath::add($revenue,$r);$other=InventoryMath::add($other,$e);$quantity=InventoryMath::add($quantity,$q);
