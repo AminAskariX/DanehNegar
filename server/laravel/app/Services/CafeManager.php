@@ -62,7 +62,37 @@ final class CafeManager {
         });
     }
 
-    public function ingredients(string $actor,string $org,string $branch):array{
+    /** Read historical receipt totals, never current menu prices. Date boundaries are local Tehran midnight. */
+    public function report(string $actor,string $org,string $branch,string $from,string $to):array{
+        return $this->scope($actor,$org,$branch,'receive',false,function()use($org,$branch,$from,$to){
+            $tz=new \DateTimeZone('Asia/Tehran');$utc=new \DateTimeZone('UTC');
+            $start=new \DateTimeImmutable($from.' 00:00:00',$tz);$end=(new \DateTimeImmutable($to.' 00:00:00',$tz))->modify('+1 day');
+            if($end<=$start||$start->diff($end)->days>366)throw new HttpException(422,'بازه گزارش حداکثر ۳۶۶ روز است.');
+            $a=$start->setTimezone($utc)->format('Y-m-d\TH:i:s\Z');$b=$end->setTimezone($utc)->format('Y-m-d\TH:i:s\Z');
+            $fields=['receipts','cups','revenue_rial','coffee_cost_rial','ingredient_cost_rial','estimated_other_rial','estimated_total_cost_rial'];
+            $empty=array_fill_keys($fields,0);$total=$empty;$days=[];$products=[];$count=0;
+            $add=function(array &$bucket,array $r)use($fields){foreach($fields as $f)$bucket[$f]=InventoryMath::add($bucket[$f],$r[$f]??0);};
+            foreach(['cafe_sales','cafe_orders'] as $table){
+                $rows=$this->table($table,$org,$branch)->where('created_at','>=',$a)->where('created_at','<',$b)->orderBy('created_at')->orderBy('id')->cursor();
+                foreach($rows as $row){
+                    if(++$count>50000)throw new HttpException(422,'بازه گزارش را کوچک‌تر کنید.');
+                    $r=json_decode($row->result_json,true,512,JSON_THROW_ON_ERROR);$r['receipts']=1;
+                    $day=(new \DateTimeImmutable($row->created_at))->setTimezone($tz)->format('Y-m-d');
+                    $days[$day]??=$empty;$add($days[$day],$r);$add($total,$r);
+                    foreach($r['lines']??[$r] as $line){
+                        $key=$line['menu_id'];$products[$key]??=['menu_id'=>$key,'name'=>$line['name'],'cups'=>0,'revenue_rial'=>0];
+                        foreach(['cups','revenue_rial'] as $f)$products[$key][$f]=InventoryMath::add($products[$key][$f],$line[$f]);
+                    }
+                }
+            }
+            $finish=fn($r)=>$r+['estimated_contribution_rial'=>$r['revenue_rial']-$r['estimated_total_cost_rial']];
+            ksort($days);$series=[];foreach($days as $date=>$r)$series[]=['date'=>$date]+$finish($r);
+            $products=array_values($products);usort($products,fn($x,$y)=>($y['cups']<=>$x['cups'])?:strcmp($x['menu_id'],$y['menu_id']));
+            return ['from'=>$from,'to'=>$to,'timezone'=>'Asia/Tehran','totals'=>$finish($total),'days'=>$series,'top_menu_versions'=>array_slice($products,0,20)];
+        });
+    }
+
+    public function ingredients $actor,string $org,string $branch):array{
         return $this->scope($actor,$org,$branch,'read',false,function()use($org,$branch){
             return ['ingredients'=>$this->table('ingredients',$org,$branch)->orderBy('name')->orderBy('id')->get(),
                 'recent_receipts'=>$this->table('ingredient_receipts',$org,$branch)->orderByDesc('created_at')->orderByDesc('id')->limit(50)->get(),

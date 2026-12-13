@@ -39,6 +39,10 @@ final class CafeController {
             return $service->create($this->actor($r),$organization,$branch,$this->id($p['menu_id']),['name'=>trim($p['name']),'lot_id'=>$this->id($p['lot_id']),'dose_mg'=>$p['dose_mg'],'price_rial'=>InventoryMath::checked($p['price_rial']),'extra_rial'=>InventoryMath::checked($p['extra_rial'])],$recipe,$previous);
         });
     }
+    public function report(Request $r,string $organization,string $branch,CafeManager $service){
+        $p=$r->validate(['from'=>['required','date_format:Y-m-d'],'to'=>['required','date_format:Y-m-d','after_or_equal:from']]);
+        return $this->response(fn()=>$service->report($this->actor($r),$organization,$branch,$p['from'],$p['to']));
+    }
     public function archive(Request $r,string $organization,string $branch,CafeManager $service){
         return $this->response(function()use($r,$organization,$branch,$service){
             $p=$this->body($r);if(count($p)!==1)throw new InvalidArgumentException('Invalid archive');

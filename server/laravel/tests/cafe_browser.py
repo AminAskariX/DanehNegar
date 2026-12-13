@@ -129,6 +129,17 @@ with sync_playwright() as p:
     page.get_by_label('فضای کار').select_option(label='b / main')
     expect(page.get_by_role('heading',name='سفارش‌های چندمحصولی اخیر')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page=browser.new_page(viewport={'width':390,'height':844})
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(BASE+'/login')
+    page.locator('[name=email]').fill('cafe_ingredients@example.test')
+    page.locator('[name=password]').fill('only-for-ci-password')
+    page.get_by_role('button',name='ورود',exact=True).click()
+    expect(page.get_by_role('heading',name='نمای کلی انبار')).to_be_visible()
+    token=page.request.get(BASE+'/session').json()['csrf_token']
+    headers={'Accept':'application/json','X-CSRF-TOKEN':token}
+    page.get_by_role('link',name='مدیریت کافه').click()
+    page.get_by_label('فضای کار').select_option(label='b / main')
     # Ingredient recipe and weighted-average purchase cost.
     assert page.request.post(endpoint+'/ingredients',data={'ingredient_id':'milk','name':'شیر','unit':'ml'},headers=headers).status==200
     for rid,q,c in [('milk-r1',1000000,400000),('milk-r2',1000000,600000)]:
@@ -191,7 +202,9 @@ with sync_playwright() as p:
     page.get_by_label('مقدار (عدد)',exact=True).fill('۱')
     page.get_by_role('button',name='ثبت نوشیدنی').click()
     expect(page.get_by_role('status')).to_have_text('نوشیدنی ثبت شد.')
-    takeaway=next(m for m in page.request.get(endpoint).json()['menu'] if m['name']=='قهوه بیرون‌بر')
+    takeaway_response=page.request.get(endpoint,headers=headers)
+    assert takeaway_response.status==200,takeaway_response.status
+    takeaway=next(m for m in takeaway_response.json()['menu'] if m['name']=='قهوه بیرون‌بر')
     assert takeaway['ingredients'][0]['ingredient_id']==cup['id'] and takeaway['ingredients'][0]['quantity']==1
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     # Retire a recipe without modifying earlier receipts; reject stale carts.
