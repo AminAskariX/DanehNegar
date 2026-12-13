@@ -1,4 +1,5 @@
 from playwright.sync_api import sync_playwright,expect
+import json
 BASE='http://127.0.0.1:8090'
 with sync_playwright() as p:
     browser=p.chromium.launch()
@@ -25,12 +26,22 @@ with sync_playwright() as p:
     page.get_by_label('بچ رست').select_option(label='E2E roast')
     expect(page.get_by_label('وزن سبز (گرم)')).to_have_value('1000')
     expect(page.get_by_label('وزن رست (گرم)')).to_have_value('840')
-    page.get_by_label('داده پروفایل').fill('seconds,bt,et\n0,100,150\n30,110,160\n60,120,170')
-    page.get_by_label('زرد شدن (ثانیه)').fill('15')
-    page.get_by_label('ترک اول (ثانیه)').fill('45')
-    page.get_by_label('تخلیه (ثانیه)').fill('60')
+    # Import an Artisan export with intentionally different weights; existing inventory wins.
+    fixture={"mode":"C","timex":[0.1,10.1,25.1,40.1,55.1,70.1,80.1],"temp1":[200,150,155,160,165,170,100],"temp2":[180,100,105,110,115,120,80],"timeindex":[1,2,4,0,0,0,5,0],"weight":[2000,1500,"g"],"title":"Artisan browser fixture"}
+    before=page.request.get(BASE+'/api/v1/workspaces/a/main/lots').json()
+    page.locator('input[type=file]').set_input_files({'name':'roast.json','mimeType':'application/json','buffer':json.dumps(fixture).encode()})
+    expect(page.get_by_test_id('artisan-notice')).to_contain_text('وزن بچ انبار حفظ شد')
+    expect(page.get_by_label('وزن سبز (گرم)')).to_have_value('1000')
+    expect(page.get_by_label('وزن رست (گرم)')).to_have_value('840')
+    expect(page.get_by_label('تخلیه (ثانیه)')).to_have_value('60')
+    expect(page.get_by_label('ترک اول (ثانیه)')).to_have_value('45')
+    original=page.get_by_label('داده پروفایل').input_value()
+    page.locator('input[type=file]').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{}'})
+    expect(page.get_by_role('alert')).to_contain_text('واحد دما')
+    expect(page.get_by_label('داده پروفایل')).to_have_value(original)
     page.get_by_role('button',name='ذخیره پروفایل بچ').click()
     expect(page.get_by_role('status')).to_have_text('پروفایل بچ ثبت شد.')
+    assert page.request.get(BASE+'/api/v1/workspaces/a/main/lots').json()==before
     batch=page.get_by_label('بچ رست').input_value()
     url=BASE+'/api/v1/workspaces/a/main/roast-batches/'+batch+'/profile'
     d=page.request.get(url).json()

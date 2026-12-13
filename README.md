@@ -44,7 +44,7 @@
 | [Device Hub](docs/DEVICE-HUB.md) | شبیه‌ساز، CSV، وزن و جریان؛ آداپتور خواندنی آزمایشی DN Scale v1، بدون تأیید سخت‌افزار |
 | [Workspace](docs/DESIGN-SYSTEM.md) | داشبورد شعبه، نقش‌های کاربری، ناوبری مشترک و تم پایدار |
 
-[اتصال Artisan](docs/ARTISAN-INTEGRATION.md): ورود JSON پروفایل رست و تحلیل محلی/ثبت روی بچ موجود.
+[اتصال Artisan](docs/ARTISAN-INTEGRATION.md): ورود JSON و CSV بومی پروفایل رست و تحلیل محلی/ثبت روی بچ موجود.
 
 ## معماری و دقت داده
 

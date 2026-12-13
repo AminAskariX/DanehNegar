@@ -60,3 +60,44 @@ export function importArtisanJson(text:string):Imported{
   return {samples,milestones:{yellow,firstCrack,drop:duration},title,uuid,greenG,roastedG,unit,sourceCount:end-charge+1,discardedCount:end-charge+1-samples.length};
 }
 export function artisanCsv(rows:Sample[]):string{return 'seconds,bt,et\n'+rows.map(r=>[r.seconds,r.bt,r.et??''].join(',')).join('\n');}
+
+/** Native Artisan CSV export: tab-separated metadata, then Time1/Time2/ET/BT/Event. */
+export function importArtisanCsv(text:string):Imported{
+  if(new TextEncoder().encode(text).length>MAX_ARTISAN_BYTES)fail('فایل آرتیسان بیش از ۸ مگابایت است.');
+  const lines=text.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').split('\n');
+  if(lines.at(-1)==='')lines.pop();
+  if(lines.length<4||lines.length>100002)fail('تعداد سطرهای CSV نامعتبر است.');
+  const meta=lines[0].split('\t'),unit=meta.find(x=>x.startsWith('Unit:'))?.slice(5);
+  if(unit!=='C'&&unit!=='F')fail('واحد دمای CSV نامعتبر است.');
+  const header=lines[1].split('\t');
+  if(header.slice(0,5).join('\t')!=='Time1\tTime2\tET\tBT\tEvent')fail('سرستون CSV بومی آرتیسان نامعتبر است.');
+  const times:number[]=[],et:(number|null)[]=[],bt:(number|null)[]=[],idx=[-1,0,0,0,0,0,-1,0];
+  const seen=new Set<number>();
+  const time=(x:string):number=>{
+    // Some official exports round seconds to :60. Interpret numerically, not as wall time.
+    const m=/^(\d{1,5}):([0-5]\d|60)$/.exec(x);
+    if(!m)return fail('زمان CSV نامعتبر است.');
+    return Number(m[1])*60+Number(m[2]);
+  };
+  const temp=(x:string):number|null=>{
+    if(x==='')return null;
+    if(!/^-?\d+(?:\.\d+)?$/.test(x)||x.length>32||!finite(Number(x)))return fail('دمای CSV نامعتبر است.');
+    return Number(x);
+  };
+  for(const line of lines.slice(2)){
+    const c=line.split('\t');if(c.length<5)fail('ردیف CSV ناقص است.');
+    const i=times.length;times.push(time(c[0]));et.push(temp(c[2]));bt.push(temp(c[3]));
+    const slot=({'CHARGE':0,'DRY End':1,'FCs':2,'DROP':6} as Record<string,number>)[c[4]];
+    if(typeof slot==='number'){
+      if(seen.has(slot))fail('رویداد تکراری در CSV.');
+      seen.add(slot);idx[slot]=i;
+    }
+  }
+  if(!seen.has(0)||!seen.has(6))fail('رویداد CHARGE و DROP در CSV لازم است.');
+  // Check metadata against row markers when present; never infer a missing event.
+  for(const [name,slot] of [['CHARGE',0],['DRYe',1],['FCs',2],['DROP',6]] as const){
+    const value=meta.find(x=>x.startsWith(name+':'))?.slice(name.length+1);
+    if(value&&(!seen.has(slot)||times[idx[slot]]!==time(value)))fail('رویدادهای CSV با سربرگ سازگار نیستند.');
+  }
+  return importArtisanJson(JSON.stringify({mode:unit,timex:times,temp1:et,temp2:bt,timeindex:idx,title:'Artisan CSV'}));
+}

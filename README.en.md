@@ -40,7 +40,7 @@ DanehNegar is an independently developed Persian-first workspace for Iranian roa
 | [Device Hub](docs/DEVICE-HUB.md) | Scale simulator, CSV, live weight/flow and experimental read-only DN Scale v1 Web Bluetooth; no hardware validation |
 | [Workspace](docs/DESIGN-SYSTEM.md) | Branch dashboard, roles, shared navigation and persistent themes |
 
-[Artisan integration](docs/ARTISAN-INTEGRATION.md): JSON roast profile import and explicit attachment to an existing batch.
+[Artisan integration](docs/ARTISAN-INTEGRATION.md): native JSON and CSV roast profile import and explicit attachment to an existing batch.
 
 ## Architecture
 
